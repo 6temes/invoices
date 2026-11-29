@@ -51,7 +51,7 @@ class RailsInformantTest < ActiveSupport::TestCase
 
     [ "#{app_frame}\n#{page_frame}", page_frame ].each do |stack|
       report = { "breadcrumbs" => [ { "category" => "turbo.visit", "message" => "/passwords/abc--def/edit" } ],
-        "kind" => "error", "message" => "boom", "name" => "TypeError", "stack" => stack, "url" => page }
+        "kind" => "error", "message" => "Failed to load #{page}", "name" => "TypeError", "stack" => stack, "url" => page }
       RailsInformant::ErrorRecorder.record_browser report, context: nil, base_url: "https://example.com", remote_ip: "192.0.2.1", user_agent: "Test"
     end
 

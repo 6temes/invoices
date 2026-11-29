@@ -42,7 +42,8 @@ end
 
 # Error capture records the request URL, the request headers and each request
 # path in its breadcrumbs. A form posted from a link page sends that link as its Referer.
-# A browser report's stack frames name the page URL when a script runs inline on it.
+# A browser report's stack frames name the page URL when a script runs inline on it,
+# and its message can quote that URL.
 module RailsInformantUrlWithoutToken
   def filtered_url(url) = RequestPathFilter.filter(super)
 
@@ -58,7 +59,9 @@ module RailsInformantBreadcrumbWithoutToken
   end
 end
 
-module RailsInformantBrowserStackWithoutToken
+module RailsInformantBrowserReportWithoutToken
+  def message = RequestPathFilter.filter(super)
+
   private
     def backtrace = super.map { RequestPathFilter.filter(it) }
 
@@ -67,4 +70,4 @@ end
 
 RailsInformant::ContextBuilder.singleton_class.prepend RailsInformantUrlWithoutToken
 RailsInformant::BreadcrumbBuffer.prepend RailsInformantBreadcrumbWithoutToken
-RailsInformant::BrowserReport.prepend RailsInformantBrowserStackWithoutToken
+RailsInformant::BrowserReport.prepend RailsInformantBrowserReportWithoutToken
