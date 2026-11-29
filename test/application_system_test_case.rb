@@ -1,7 +1,7 @@
 require "test_helper"
 
 # Capybara 3.40 resets a Chrome session with Storage.clearDataForOrigin and the
-# origin "*", which Chrome 158 rejects, so every test errored in its teardown
+# origin "*", which Chrome 158 rejects, so reset! raises in every test's teardown
 # (teamcapybara/capybara#2865). Clear every cookie, and the local storage of each
 # origin the tab visited, instead. Drop this once a Capybara release fixes reset!.
 module ChromeSessionResetWithoutWildcardOrigin
