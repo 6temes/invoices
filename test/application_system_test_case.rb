@@ -1,5 +1,29 @@
 require "test_helper"
 
+# Capybara 3.40 resets a Chrome session with Storage.clearDataForOrigin and the
+# origin "*", which Chrome 158 rejects, so every test errored in its teardown
+# (teamcapybara/capybara#2865). Clear every cookie, and the local storage of each
+# origin the tab visited, instead. Drop this once a Capybara release fixes reset!.
+module ChromeSessionResetWithoutWildcardOrigin
+  private
+    def execute_cdp(cmd, params = {})
+      return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+      super("Network.clearBrowserCookies")
+      return unless params[:storageTypes].include?("local_storage")
+
+      visited_origins.each { super(cmd, { origin: it, storageTypes: "local_storage" }) }
+    end
+
+    def visited_origins
+      browser.execute_cdp("Page.getNavigationHistory")["entries"]
+        .filter_map { URI(it["url"]).then { |url| url.origin if url.is_a?(URI::HTTP) } }
+        .uniq
+    end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend ChromeSessionResetWithoutWildcardOrigin
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 900 ] do |driver_option|
     driver_option.add_argument("--disable-back-forward-cache")
