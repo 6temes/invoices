@@ -42,4 +42,21 @@ class RailsInformantTest < ActiveSupport::TestCase
     paths = buffer.flush.map { it[:metadata].values_at(:path, :location).compact.sole }
     assert_equal [ "/passwords/[FILTERED]/edit", "https://checkout.stripe.com/c/pay/[FILTERED]" ], paths
   end
+
+  test "a browser error on a password-reset page is stored without the reset token" do
+    RailsInformant.stubs(:initialized?).returns(true)
+    page = "https://example.com/passwords/abc--def/edit"
+    app_frame = "    at https://example.com/assets/application-abc1234.js:2:3"
+    page_frame = "    at #{page}:1:5"
+
+    [ "#{app_frame}\n#{page_frame}", page_frame ].each do |stack|
+      report = { "breadcrumbs" => [ { "category" => "turbo.visit", "message" => "/passwords/abc--def/edit" } ],
+        "kind" => "error", "message" => "boom", "name" => "TypeError", "stack" => stack, "url" => page }
+      RailsInformant::ErrorRecorder.record_browser report, context: nil, base_url: "https://example.com", remote_ip: "192.0.2.1", user_agent: "Test"
+    end
+
+    stored = RailsInformant::ErrorGroup.includes(:occurrences).map { [ it.attributes, *it.occurrences.map(&:attributes) ] }
+    assert_equal 2, stored.size
+    assert_no_match "abc--def", stored.to_json
+  end
 end
