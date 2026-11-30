@@ -60,18 +60,20 @@ class CheckoutSessionReconciliationJobTest < ActiveJob::TestCase
     assert @invoice.reload.sent?
   end
 
-  test "a connection error on every attempt is reported with the session id once retries run out" do
+  test "a connection error on every attempt is reported with the invoice once retries run out" do
+    @invoice.update_columns stripe_checkout_session_id: "cs_down"
     Stripe::Checkout::Session.stubs(:retrieve).raises(Stripe::APIConnectionError.new("unreachable"))
 
     report = assert_error_reported(Stripe::APIConnectionError) do
       perform_enqueued_jobs { CheckoutSessionReconciliationJob.perform_later "cs_down" }
     end
 
-    assert_equal "cs_down", report.context[:session_id]
+    assert_equal({ invoice_id: @invoice.id }, report.context.except(:job))
     assert_performed_jobs 10
   end
 
   test "a session Stripe does not know is discarded and reported" do
+    @invoice.update_columns stripe_checkout_session_id: "cs_missing"
     Stripe::Checkout::Session.stubs(:retrieve).raises(Stripe::InvalidRequestError.new("No such checkout.session", "id"))
 
     report = assert_error_reported(Stripe::InvalidRequestError) do
@@ -79,7 +81,7 @@ class CheckoutSessionReconciliationJobTest < ActiveJob::TestCase
         CheckoutSessionReconciliationJob.perform_now "cs_missing"
       end
     end
-    assert_equal "cs_missing", report.context[:session_id]
+    assert_equal({ invoice_id: @invoice.id }, report.context.except(:job))
   end
 
   test "a rejected API key is discarded and reported" do
@@ -90,7 +92,7 @@ class CheckoutSessionReconciliationJobTest < ActiveJob::TestCase
         CheckoutSessionReconciliationJob.perform_now "cs_unauthorized"
       end
     end
-    assert_equal "cs_unauthorized", report.context[:session_id]
+    assert_equal({ invoice_id: nil }, report.context.except(:job))
   end
 
   test "a paid session for a draft invoice fails the job" do

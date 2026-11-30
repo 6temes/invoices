@@ -19,6 +19,6 @@ class CheckoutSessionReconciliationJob < ApplicationJob
   private
 
   def report(error)
-    Rails.error.report error, context: { session_id: arguments.first }
+    Rails.error.report error, context: { invoice_id: Invoice.find_by(stripe_checkout_session_id: arguments.first)&.id }
   end
 end
