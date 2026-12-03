@@ -33,6 +33,7 @@ jobs:
       DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
       WG_MAINFRAME_IP: ${{ secrets.WG_MAINFRAME_IP }}
       METRICS_BIND_IP: ${{ secrets.METRICS_BIND_IP }}
+      LITESTREAM_SFTP_HOST_KEY: ${{ secrets.LITESTREAM_SFTP_HOST_KEY }}
       LITESTREAM_SFTP_USER: ${{ secrets.LITESTREAM_SFTP_USER }}
 
     steps:
@@ -41,7 +42,7 @@ jobs:
       - name: Preflight required secrets
         run: |
           missing=0
-          for var in DEPLOY_HOST DEPLOY_SSH_PORT METRICS_BIND_IP WG_MAINFRAME_IP LITESTREAM_SFTP_USER RAILS_MASTER_KEY; do
+          for var in DEPLOY_HOST DEPLOY_SSH_PORT METRICS_BIND_IP WG_MAINFRAME_IP LITESTREAM_SFTP_HOST_KEY LITESTREAM_SFTP_USER RAILS_MASTER_KEY; do
             if [ -z "${!var}" ]; then
               echo "::error::Required secret/var $var is empty"
               missing=1
