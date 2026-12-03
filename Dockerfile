@@ -14,14 +14,16 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
-# Install base packages
+# Install base packages. The entrypoint's boot guard needs the sqlite3 CLI to count the tables
+# in the restored database.
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y curl libjemalloc2 libvips sqlite3 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Install Litestream for database restore on boot
-COPY --from=litestream/litestream:latest /usr/local/bin/litestream /usr/local/bin/litestream
+# Litestream for the entrypoint's restore, from the digest the replication accessory runs, so
+# restore and replication are always the same version.
+COPY --from=litestream/litestream:0.5.19-scratch@sha256:13ad722125cd60391a24fc762fca52edcfe5b57330f4f16e94af0ea1f8b071fe /usr/local/bin/litestream /usr/local/bin/litestream
 
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
 ENV RAILS_ENV="production" \

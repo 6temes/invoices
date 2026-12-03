@@ -1,12 +1,20 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
+# On a volume that has lost its database, bring the primary back from its Litestream replica,
+# and refuse to boot rather than let db:prepare create an empty one: Litestream would then
+# replicate that empty database over the invoice history. Only the primary is restored, since a
+# restored queue would run every job that came due while the volume was gone. A failed restore
+# (unreachable host, unreadable key) stops the boot instead of passing for a missing replica.
+# The very first deploy has no replica, so its database is created by hand, once.
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  # Restore databases from Litestream replicas if they don't exist on the volume.
-  # -if-db-not-exists: skip if database file already present (normal redeploy)
-  # -if-replica-exists: skip if no replica yet (first-ever deploy)
-  litestream restore -config /etc/litestream.yml -if-db-not-exists -if-replica-exists /rails/storage/production.sqlite3 || true
-  litestream restore -config /etc/litestream.yml -if-db-not-exists -if-replica-exists /rails/storage/production_queue.sqlite3 || true
+  litestream restore -config /etc/litestream.yml -if-db-not-exists -if-replica-exists /rails/storage/production.sqlite3
+
+  # An empty or missing file still opens as a database, so count its tables. -readonly keeps a
+  # missing file an error instead of creating one the next boot's restore would skip.
+  if [ "$(sqlite3 -readonly /rails/storage/production.sqlite3 'select count(*) from sqlite_schema' 2>/dev/null || echo 0)" = "0" ]; then
+    echo "no database at /rails/storage/production.sqlite3 and no replica restored one: refusing to boot" >&2
+    exit 1
+  fi
 
   ./bin/rails db:prepare
 fi
