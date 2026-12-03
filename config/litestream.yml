@@ -5,26 +5,34 @@ addr: ":9090"
 # container environment (set by the litestream accessory in config/deploy.yml)
 # so the private backup endpoint stays out of source control. Replicates over a
 # private network link, not the public SSH endpoint, to keep backup traffic off
-# the internet. (Litestream still logs "host key not verified" — it isn't reading
-# known_hosts on this scratch image; non-fatal, tracked separately.)
+# the internet.
+#
+# Without host-key the client calls ssh.InsecureIgnoreHostKey and takes whatever
+# answers; it reads no known_hosts file of its own, so pinning it on each replica
+# is the only thing that verifies the replica host at all.
 host: ${LITESTREAM_SFTP_HOST}
 user: ${LITESTREAM_SFTP_USER}
 key-path: /etc/litestream/sftp_key
 sync-interval: 10s
+
+# Retention is a top-level block from 0.5 onward. The per-replica keys it
+# replaces are not rejected there, they are ignored, so a replica carrying them
+# keeps a retention nobody chose. Retention outlives the interval, because at
+# equal values a snapshot comes due for deletion on the day its replacement is
+# written and the history is never more than one snapshot deep.
+snapshot:
+  interval: 24h
+  retention: 72h
 
 dbs:
   - path: /rails/storage/production.sqlite3
     replicas:
       - type: sftp
         path: /srv/docker/invoices/litestream/production.sqlite3
-        snapshot-interval: 24h
-        retention: 72h
-        retention-check-interval: 1h
+        host-key: ${LITESTREAM_SFTP_HOST_KEY}
 
   - path: /rails/storage/production_queue.sqlite3
     replicas:
       - type: sftp
         path: /srv/docker/invoices/litestream/production_queue.sqlite3
-        snapshot-interval: 24h
-        retention: 72h
-        retention-check-interval: 1h
+        host-key: ${LITESTREAM_SFTP_HOST_KEY}

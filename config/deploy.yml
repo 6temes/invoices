@@ -57,8 +57,8 @@ accessories:
     # Pinned digest + run as root (numeric UID — the image is FROM scratch with no passwd,
     # so "root" by name won't resolve). litestream/litestream:latest switched its default user
     # to nonroot, which can't read the 0600 deploy-owned SFTP key (/etc/litestream/sftp_key)
-    # or /root/.ssh/known_hosts — that silently broke replication on 2026-06-02. Root restores
-    # the prior behavior; the digest stops :latest from surprising us again.
+    # — that silently broke replication on 2026-06-02. Root restores the prior behavior; the
+    # digest stops :latest from surprising us again.
     image: litestream/litestream@sha256:13ad722125cd60391a24fc762fca52edcfe5b57330f4f16e94af0ea1f8b071fe # 0.5.19-scratch
     options:
       user: "0:0"
@@ -67,11 +67,11 @@ accessories:
     env:
       clear:
         LITESTREAM_SFTP_HOST: <%= ENV["WG_MAINFRAME_IP"] %>:22
+        LITESTREAM_SFTP_HOST_KEY: <%= ENV["LITESTREAM_SFTP_HOST_KEY"] %>
         LITESTREAM_SFTP_USER: <%= ENV["LITESTREAM_SFTP_USER"] %>
     volumes:
       - "invoices_storage:/rails/storage"
       - "/home/deploy/.ssh/litestream_ed25519:/etc/litestream/sftp_key:ro"
-      - "/home/deploy/.ssh/litestream_known_hosts:/root/.ssh/known_hosts:ro"
     files:
       - config/litestream.yml:/etc/litestream.yml
     cmd: replicate -config /etc/litestream.yml
