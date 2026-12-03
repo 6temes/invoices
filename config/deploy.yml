@@ -38,6 +38,12 @@ env:
   clear:
     APP_HOST: invoices.6temes.cat
     GZIP_COMPRESSION_ENABLED: false
+    # The entrypoint restores the primary database from its replica on an empty volume, so the
+    # web container needs the same SFTP target as the litestream accessory. The key is mounted
+    # in the volumes block below.
+    LITESTREAM_SFTP_HOST: <%= ENV["WG_MAINFRAME_IP"] %>:22
+    LITESTREAM_SFTP_HOST_KEY: <%= ENV["LITESTREAM_SFTP_HOST_KEY"] %>
+    LITESTREAM_SFTP_USER: <%= ENV["LITESTREAM_SFTP_USER"] %>
     OTEL_EXPORTER_OTLP_ENDPOINT: http://<%= ENV["WG_MAINFRAME_IP"] %>:4318
     OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     OTEL_TRACES_SAMPLER: always_on
@@ -86,6 +92,8 @@ aliases:
 # Use a persistent storage volume for sqlite database files and local Active Storage files.
 volumes:
   - "invoices_storage:/rails/storage"
+  # Owned by deploy (UID 1000), the same UID the image runs as, so the 0600 key stays readable.
+  - "/home/deploy/.ssh/litestream_ed25519:/etc/litestream/sftp_key:ro"
 
 # Bridge fingerprinted assets between versions to avoid 404 on in-flight requests.
 asset_path: /rails/public/assets
