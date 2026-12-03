@@ -59,7 +59,7 @@ accessories:
     # to nonroot, which can't read the 0600 deploy-owned SFTP key (/etc/litestream/sftp_key)
     # or /root/.ssh/known_hosts — that silently broke replication on 2026-06-02. Root restores
     # the prior behavior; the digest stops :latest from surprising us again.
-    image: litestream/litestream@sha256:0ba1cdbb2d0be8876e27b1e646dc031309b7e3928e0ed91503ebaa73ff7e2c5d # 0.5.18-scratch
+    image: litestream/litestream@sha256:13ad722125cd60391a24fc762fca52edcfe5b57330f4f16e94af0ea1f8b071fe # 0.5.19-scratch
     options:
       user: "0:0"
     host: <%= ENV["DEPLOY_HOST"] %>
