@@ -27,6 +27,11 @@ module Invoices
       appenders.add io: $stdout, formatter: :json
     end
 
+    # Don't log exceptions rendered as error pages (404s from scanners, bad CSRF
+    # tokens) as errors. An unrouted request then leaves no Rails log line at
+    # info level; kamal-proxy's access log still records it.
+    config.action_dispatch.log_rescued_responses = false
+
     # Inject request_id and OTel trace context into all log lines
     config.log_tags = {
       request_id: :request_id,
