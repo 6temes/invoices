@@ -49,6 +49,67 @@ class InvoiceLineItemTest < ActiveSupport::TestCase
     assert_equal 4999, item.amount
   end
 
+  test "cannot be changed once its invoice is issued" do
+    item = invoice_line_items(:sakura_january_retainer)
+
+    assert_not item.update(unit_price: 1)
+    assert_includes item.errors[:base], "cannot change a line item of a sent invoice"
+    assert_equal 225_000, item.reload.unit_price
+  end
+
+  test "cannot be added to an issued invoice" do
+    item = invoices(:sakura_january).line_items.build(
+      item_type: "Service", description: "Late addition", quantity: 1, unit_price: 5_000
+    )
+
+    assert_not item.save
+    assert_includes item.errors[:base], "cannot change a line item of a sent invoice"
+  end
+
+  test "cannot be moved to another invoice" do
+    item = invoice_line_items(:sakura_january_retainer)
+
+    assert_raises ActiveRecord::ReadonlyAttributeError do
+      item.invoice = invoices(:acme_february_draft)
+    end
+  end
+
+  test "cannot be destroyed once its invoice is issued" do
+    item = invoice_line_items(:sakura_january_retainer)
+
+    assert_not item.destroy
+    assert_includes item.errors[:base], "cannot delete a line item of a sent invoice"
+  end
+
+  test "an issued invoice refuses line item changes through nested attributes" do
+    invoice = invoices(:sakura_january)
+    attach_deliverables invoice
+    item = invoice_line_items(:sakura_january_retainer)
+
+    assert_not invoice.update(line_items_attributes: [ { id: item.id, description: "Rewritten" } ])
+    assert_not_equal "Rewritten", item.reload.description
+  end
+
+  test "an issued invoice refuses line item deletion through nested attributes" do
+    item = invoice_line_items(:sakura_january_retainer)
+    item.dup.save! validate: false
+    invoice = invoices(:sakura_january)
+    attach_deliverables invoice
+
+    assert_raises ActiveRecord::RecordNotDestroyed do
+      invoice.update line_items_attributes: [ { id: item.id, _destroy: true } ]
+    end
+    assert InvoiceLineItem.exists?(item.id)
+  end
+
+  test "goes with its invoice when the invoice is destroyed" do
+    invoice = invoices(:sakura_january)
+
+    assert_difference "InvoiceLineItem.count", -1 do
+      invoice.destroy!
+    end
+  end
+
   test "cannot destroy line item with linked extra hours" do
     line_item = invoice_line_items(:acme_january_retainer)
     assert_not line_item.destroy

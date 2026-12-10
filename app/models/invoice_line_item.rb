@@ -4,14 +4,31 @@ class InvoiceLineItem < ApplicationRecord
 
   enum :origin, %w[extra_hours manual retainer].index_by(&:itself)
 
+  attr_readonly :invoice_id
+
   validates :item_type, presence: true
   validates :description, presence: true
   validates :quantity, presence: true, numericality: { greater_than: 0 }
   validates :unit_price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :amount, presence: true
+  validate :frozen_once_issued, if: :has_changes_to_save?
 
   before_validation :calculate_amount
+  before_destroy :prevent_destroy_once_issued
+
   private
+
+  def frozen_once_issued
+    errors.add :base, "cannot change a line item of a #{invoice.status} invoice" unless invoice.draft?
+  end
+
+  # Deleting an invoice deletes its line items; this only stops one being removed from an invoice that stays.
+  def prevent_destroy_once_issued
+    return if invoice.draft? || destroyed_by_association
+
+    errors.add :base, "cannot delete a line item of a #{invoice.status} invoice"
+    throw :abort
+  end
 
   def calculate_amount
     return unless quantity && unit_price
