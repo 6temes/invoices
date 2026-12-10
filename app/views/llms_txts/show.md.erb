@@ -2,7 +2,7 @@
 
 > Single-tenant invoicing app for one freelance business: clients, retainers, extra hours, monthly invoices in English or Japanese with PDF and UBL files, and Stripe payments. Agents reach its data only through the MCP server below, with a token the owner issues.
 
-Every page of the web app needs the owner's login, so nothing else here is meant for agents.
+The rest of the site is the owner's app behind a login, plus payment pages that clients reach from links in their emails. None of it is meant for agents.
 
 The MCP server speaks Streamable HTTP in stateless mode and answers with JSON. Send `Authorization: Bearer <token>` on every request. The token is an API token with the purpose Agent, which the owner creates on the Business Settings page. There is no OAuth flow and no sign-up: a missing or unknown token gets 401, and a token made for another purpose gets 403.
 
@@ -14,7 +14,7 @@ Tools:
 
 ## MCP
 
-- [MCP endpoint](<%= mcp_url %>): POST JSON-RPC requests here with the bearer token
+- [MCP endpoint](<%= @mcp_url %>): POST JSON-RPC requests here with the bearer token
 
 ## Source
 

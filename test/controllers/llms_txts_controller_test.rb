@@ -7,8 +7,14 @@ class LlmsTxtsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/markdown", response.media_type
     assert_equal "# Invoices", response.body.lines.first.chomp
-    assert_includes response.body, "- [MCP endpoint](http://www.example.com/mcp): "
+    assert_includes response.body, "- [MCP endpoint](http://example.com/mcp): "
     assert_includes response.body, "There is no OAuth flow"
+  end
+
+  test "links the MCP endpoint on the canonical host, whatever host the request names" do
+    get "/llms.txt", headers: { "X-Forwarded-Host" => "example.com:6666" }
+
+    assert_includes response.body, "](http://example.com/mcp)"
   end
 
   test "lists every tool the MCP server exposes" do
