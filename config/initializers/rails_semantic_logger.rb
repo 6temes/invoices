@@ -30,3 +30,14 @@ module RequestPathWithoutToken
 end
 
 RailsSemanticLogger::ActionController::LogSubscriber.prepend RequestPathWithoutToken
+
+# The Rack middleware logs the path at debug level before any route has matched,
+# so there are no path parameters to compare with.
+module StartedRequestWithoutToken
+  private
+    def started_request_message(request)
+      super.tap { it[:payload][:path] = RequestPathFilter.filter(it[:payload][:path]) }
+    end
+end
+
+RailsSemanticLogger::Rack::Logger.prepend StartedRequestWithoutToken

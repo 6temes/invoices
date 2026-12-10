@@ -4,6 +4,7 @@ class TokenLoggingTest < ActionDispatch::IntegrationTest
   setup do
     @logger = SemanticLogger::Test::CaptureLogEvents.new
     ActionController::Base.stubs(:logger).returns(@logger)
+    RailsSemanticLogger::Rack::Logger.stubs(:logger).returns(@logger)
   end
 
   test "request logs leave out the token in a payment link" do
