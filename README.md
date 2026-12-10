@@ -80,6 +80,7 @@ A recurring job generates the monthly invoices from active retainers on the 1st 
 - `list_invoices` — a year's issued invoices (never drafts), filterable by client and status
 - `get_invoice` — one invoice by number, with its line items, its payments and its PDF and UBL as files
 - `list_clients` — clients with their tax registration numbers
+- `mark_invoice_paid` — marks a sent invoice paid on a given date and emails the client a receipt
 
 Generate a token with the purpose **Agent** on Business Settings (Chrome extension tokens are refused), then point your MCP client at `/mcp` with the token as a bearer header. For example, with Claude Code:
 
@@ -89,6 +90,8 @@ claude mcp add --transport http --scope user invoices https://<your-host>/mcp \
 ```
 
 Keep the token out of the repo: no `.mcp.json`, no committed settings.
+
+`GET /llms.txt` describes the server to visiting agents, in the [llms.txt](https://llmstxt.org) format. It needs no login, and its tool list is rendered from the MCP server's own.
 
 ## Deployment
 
