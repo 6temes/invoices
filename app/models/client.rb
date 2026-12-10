@@ -8,7 +8,8 @@ class Client < ApplicationRecord
   has_many :extra_hours, dependent: :destroy
   has_many :invoices, dependent: :destroy
 
-  before_destroy :ensure_no_finalized_invoices
+  # Prepended so it runs before the dependent: :destroy callbacks above delete the invoices it checks.
+  before_destroy :ensure_no_issued_invoices, prepend: true
 
   accepts_nested_attributes_for :address, allow_destroy: true
   validates :address, presence: true
@@ -65,10 +66,10 @@ class Client < ApplicationRecord
 
   private
 
-  def ensure_no_finalized_invoices
-    return unless invoices.where.not(status: :draft).exists?
+  def ensure_no_issued_invoices
+    return unless invoices.issued.exists?
 
-    errors.add :base, "cannot delete a client with sent or paid invoices"
+    errors.add :base, "cannot delete a client with issued invoices"
     throw :abort
   end
 

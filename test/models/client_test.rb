@@ -9,6 +9,15 @@ class ClientTest < ActiveSupport::TestCase
     assert client.errors[:payment_terms_days].any?
   end
 
+  test "cannot be deleted once it has an issued invoice" do
+    client = clients(:sakura)
+
+    assert_no_difference [ "Client.count", "Invoice.count", "InvoiceLineItem.count" ] do
+      assert_not client.destroy
+    end
+    assert_includes client.errors[:base], "cannot delete a client with issued invoices"
+  end
+
   test "payment_terms_days must be greater than zero" do
     client = clients(:acme)
     client.payment_terms_days = 0

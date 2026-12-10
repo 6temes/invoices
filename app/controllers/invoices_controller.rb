@@ -1,5 +1,6 @@
 class InvoicesController < ApplicationController
   before_action :set_invoice, only: %i[show edit update destroy deliver payment mark_as_paid update_payment retry_delivery revert_to_draft send_reminder]
+  before_action :require_draft, only: %i[edit update]
 
   def index
     scope = Invoice.includes(:client).order(issue_date: :desc, invoice_number: :desc)
@@ -77,10 +78,6 @@ class InvoicesController < ApplicationController
   end
 
   def edit
-    unless @invoice.draft?
-      redirect_to @invoice, alert: "Only draft invoices can be edited."
-      return
-    end
     @clients = Client.order(:name)
   end
 
@@ -184,6 +181,10 @@ class InvoicesController < ApplicationController
   def set_invoice
     @invoice = Invoice.includes(:line_items, client: :address).find params[:id]
     @business = Business.instance
+  end
+
+  def require_draft
+    redirect_to @invoice, alert: "Only draft invoices can be edited." unless @invoice.draft?
   end
 
   def invoice_params
