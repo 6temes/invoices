@@ -18,8 +18,11 @@ class InvoiceLineItem < ApplicationRecord
 
   private
 
+  # A missing invoice is belongs_to's error to report.
   def frozen_once_issued
-    errors.add :base, "cannot change a line item of a #{invoice.status} invoice" unless invoice.draft?
+    return if invoice.nil? || invoice.draft?
+
+    errors.add :base, "cannot change a line item of a #{invoice.status} invoice"
   end
 
   # Deleting an invoice deletes its line items; this only stops one being removed from an invoice that stays.

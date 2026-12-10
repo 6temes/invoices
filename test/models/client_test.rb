@@ -15,7 +15,7 @@ class ClientTest < ActiveSupport::TestCase
     assert_no_difference [ "Client.count", "Invoice.count", "InvoiceLineItem.count" ] do
       assert_not client.destroy
     end
-    assert_includes client.errors[:base], "cannot delete a client with sent or paid invoices"
+    assert_includes client.errors[:base], "cannot delete a client with issued invoices"
   end
 
   test "payment_terms_days must be greater than zero" do

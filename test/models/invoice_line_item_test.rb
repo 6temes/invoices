@@ -10,6 +10,13 @@ class InvoiceLineItemTest < ActiveSupport::TestCase
     assert item.errors[:unit_price].any?
   end
 
+  test "is invalid without an invoice" do
+    item = InvoiceLineItem.new(description: "Orphan")
+
+    assert_not item.valid?
+    assert item.errors[:invoice].any?
+  end
+
   test "quantity must be greater than zero" do
     item = invoice_line_items(:acme_january_retainer)
     item.quantity = 0
