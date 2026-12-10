@@ -73,8 +73,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Waiting on the global alone let a click reach a page Turbo was not yet
   # intercepting, so a button_to submitted natively and its turbo_confirm dialog
   # never opened.
-  def wait_for_page_ready
-    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 15
+  def wait_for_page_ready(cap: 15)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + cap
     sleep 0.05 until page_ready? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
   end
 
