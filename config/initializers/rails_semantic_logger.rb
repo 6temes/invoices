@@ -22,8 +22,9 @@ module RequestPathWithoutToken
     return super unless token
 
     event = event.dup
-    path = event.payload[:path].split("/").map { CGI.unescapeURIComponent(it) == token ? "[FILTERED]" : it }.join("/")
-    event.payload = event.payload.merge(path:)
+    location, separator, query = event.payload[:path].partition("?")
+    location = location.split("/").map { CGI.unescapeURIComponent(it) == token ? "[FILTERED]" : it }.join("/")
+    event.payload = event.payload.merge(path: "#{location}#{separator}#{query}")
     super
   end
 end
