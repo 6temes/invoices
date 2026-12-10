@@ -70,4 +70,5 @@ Rails.application.routes.draw do
 
   root "invoices#index"
   get "up" => "rails/health#show", as: :rails_health_check
+  get "llms.txt" => "llms_txts#show", as: :llms_txt, format: false, defaults: { format: :md }
 end

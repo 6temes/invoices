@@ -59,7 +59,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
 
   test "reports a failing tool and returns a JSON-RPC error" do
     failing_tool = MCP::Tool.define(name: "explode") { raise ArgumentError, "boom" }
-    McpController.any_instance.stubs(:tools).returns([ failing_tool ])
+    McpController.stubs(:tools).returns([ failing_tool ])
 
     Rails.error.expects(:report).with { |error, **| error.is_a?(ArgumentError) }
     post mcp_path, params: { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "explode", arguments: {} } }, headers: auth, as: :json
