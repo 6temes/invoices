@@ -61,30 +61,36 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # (JS context torn down mid-navigation) means "not ready yet" and is retried
   # per-poll — it must never abandon the whole wait, which is exactly the bug
   # that let tests race ahead. The 15s cap is headroom for slow CI loads; the
-  # common case exits in well under a second.
+  # common case exits in well under a second. A page stuck past it goes on, and
+  # the test's assertions surface the real failure.
+  #
+  # The cap is a deadline checked between polls, not Timeout.timeout: a timeout
+  # that fires inside a Selenium call leaves its response unread, and every
+  # later command then reads the previous command's answer.
   #
   # Turbo's session, not just the global: window.Turbo is assigned before
   # start() runs, and start() is what installs the click and submit listeners.
   # Waiting on the global alone let a click reach a page Turbo was not yet
   # intercepting, so a button_to submitted natively and its turbo_confirm dialog
   # never opened.
-  def wait_for_page_ready
-    Timeout.timeout(15) do
-      sleep 0.05 until page_ready?
-    end
-  rescue Timeout::Error
-    # Genuinely stuck (>15s) — proceed and let assertions surface the real failure.
-    nil
+  def wait_for_page_ready(cap: 15)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + cap
+    sleep 0.05 until page_ready? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
   end
 
+  # A page without an importmap, like the public payment pages, loads no
+  # JavaScript and is ready once the document is.
   def page_ready?
     page.evaluate_script(<<~JS)
-      document.readyState === 'complete' &&
-      window.Turbo?.session?.started === true &&
-      typeof window.Stimulus !== 'undefined' &&
-      [...document.querySelectorAll('[data-controller]')].every(el =>
-        el.dataset.controller.split(' ').every(id =>
-          window.Stimulus.getControllerForElementAndIdentifier(el, id)
+      document.readyState === 'complete' && (
+        !document.querySelector('script[type="importmap"]') || (
+          window.Turbo?.session?.started === true &&
+          typeof window.Stimulus !== 'undefined' &&
+          [...document.querySelectorAll('[data-controller]')].every(el =>
+            el.dataset.controller.split(' ').every(id =>
+              window.Stimulus.getControllerForElementAndIdentifier(el, id)
+            )
+          )
         )
       )
     JS
