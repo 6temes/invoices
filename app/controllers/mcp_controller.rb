@@ -4,7 +4,6 @@ class McpController < ActionController::API
   }
 
   include ApiTokenAuthentication
-  requires_api_token :agent
 
   include PaperTrail::Rails::Controller
   before_action :set_paper_trail_whodunnit
