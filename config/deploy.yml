@@ -44,6 +44,9 @@ env:
     LITESTREAM_SFTP_HOST: <%= ENV["WG_MAINFRAME_IP"] %>:22
     LITESTREAM_SFTP_HOST_KEY: <%= ENV["LITESTREAM_SFTP_HOST_KEY"] %>
     LITESTREAM_SFTP_USER: <%= ENV["LITESTREAM_SFTP_USER"] %>
+    # Thruster's request log prints each path unfiltered, and payment, credit and password-reset
+    # links carry their token in the path. Rails logs the same requests with the token filtered.
+    LOG_REQUESTS: false
     OTEL_EXPORTER_OTLP_ENDPOINT: http://<%= ENV["WG_MAINFRAME_IP"] %>:4318
     OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     OTEL_TRACES_SAMPLER: always_on

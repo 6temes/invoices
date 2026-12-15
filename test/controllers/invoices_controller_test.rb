@@ -117,6 +117,20 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Updated notes", invoices(:acme_february_draft).reload.notes
   end
 
+  test "update rejects non-draft invoice" do
+    invoice = invoices(:sakura_january)
+    attach_deliverables invoice
+    item = invoice.line_items.first
+
+    patch invoice_path(invoice), params: {
+      invoice: { line_items_attributes: { "0" => { id: item.id, unit_price: 1 } } }
+    }
+
+    assert_redirected_to invoice_path(invoice)
+    assert_equal "Only draft invoices can be edited.", flash[:alert]
+    assert_equal 225_000, item.reload.unit_price
+  end
+
   test "destroy deletes draft invoice" do
     assert_difference "Invoice.count", -1 do
       delete invoice_path(invoices(:acme_february_draft))

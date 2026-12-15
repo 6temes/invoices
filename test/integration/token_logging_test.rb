@@ -4,6 +4,7 @@ class TokenLoggingTest < ActionDispatch::IntegrationTest
   setup do
     @logger = SemanticLogger::Test::CaptureLogEvents.new
     ActionController::Base.stubs(:logger).returns(@logger)
+    RailsSemanticLogger::Rack::Logger.stubs(:logger).returns(@logger)
   end
 
   test "request logs leave out the token in a payment link" do
@@ -26,6 +27,17 @@ class TokenLoggingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_logged_without token.split("--").first
+  end
+
+  test "request logs leave out a payment link token that is followed by a query string" do
+    invoice = invoices(:sakura_january)
+    attach_deliverables invoice
+    token = invoice.signed_id(purpose: :payment, expires_in: 60.days)
+
+    get public_payment_path(token:, utm_source: "mail")
+
+    assert_response :success
+    assert_logged_without token
   end
 
   test "request logs leave out the token in a credit link" do

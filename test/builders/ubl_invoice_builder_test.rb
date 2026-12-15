@@ -181,7 +181,7 @@ class UblInvoiceBuilderTest < ActiveSupport::TestCase
   end
 
   test "extra hours line item uses unit code HUR" do
-    extra_line = @invoice.line_items.create!(
+    @invoice.line_items.build(
       item_type: "Service",
       description: "Extra development hours",
       quantity: 2.5,
@@ -190,7 +190,7 @@ class UblInvoiceBuilderTest < ActiveSupport::TestCase
       origin: :extra_hours
     )
 
-    xml = UblInvoiceBuilder.new(@invoice.reload).to_xml
+    xml = UblInvoiceBuilder.new(@invoice).to_xml
     doc = Nokogiri::XML(xml)
 
     lines = doc.xpath("//cac:InvoiceLine", ubl_namespaces)
@@ -198,8 +198,6 @@ class UblInvoiceBuilderTest < ActiveSupport::TestCase
     quantity = extra_xml_line.at_xpath("cbc:InvoicedQuantity", ubl_namespaces)
     assert_equal "HUR", quantity["unitCode"]
     assert_equal "2.5", quantity.text
-
-    extra_line.destroy!
   end
 
   test "generates valid XML for Japanese locale invoice" do
