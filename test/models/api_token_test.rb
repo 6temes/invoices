@@ -15,13 +15,13 @@ class ApiTokenTest < ActiveSupport::TestCase
   end
 
   test "plain_token is only available after create" do
-    token = api_tokens(:chrome_extension)
+    token = api_tokens(:agent)
     assert_nil token.plain_token
   end
 
   test "find_by_token returns matching token" do
-    found = ApiToken.find_by_token("test_token_abc123")
-    assert_equal api_tokens(:chrome_extension), found
+    found = ApiToken.find_by_token("test_token_agent")
+    assert_equal api_tokens(:agent), found
   end
 
   test "find_by_token returns nil for invalid token" do
@@ -34,22 +34,12 @@ class ApiTokenTest < ActiveSupport::TestCase
   end
 
   test "touch_last_used updates timestamp" do
-    token = api_tokens(:chrome_extension)
+    token = api_tokens(:agent)
     original = token.last_used_at
     freeze_time do
       token.touch_last_used
       assert_equal Time.current, token.reload.last_used_at
     end
-  end
-
-  test "purpose defaults to chrome extension" do
-    token = users(:daniel).api_tokens.create!(name: "Default")
-    assert token.chrome_extension?
-  end
-
-  test "purpose can be read invoices" do
-    token = users(:daniel).api_tokens.create!(name: "Agent", purpose: "agent")
-    assert token.reload.agent?
   end
 
   test "each created token has a unique digest" do

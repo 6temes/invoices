@@ -13,17 +13,6 @@ class ApiTokensControllerTest < ActionDispatch::IntegrationTest
     assert flash[:token].present?, "Expected flash[:token] to contain the plain token"
   end
 
-  test "create stores the chosen purpose" do
-    post business_api_tokens_path, params: { api_token: { name: "Agent", purpose: "agent" } }
-    assert ApiToken.last.agent?
-  end
-
-  test "settings page lists each token's purpose" do
-    get edit_business_path
-    assert_select "td", text: "Chrome extension"
-    assert_select "td", text: "Agent"
-  end
-
   test "create shows the plain token in a dialog" do
     post business_api_tokens_path, params: { api_token: { name: "New token" } }
     plain_token = flash[:token]
@@ -33,7 +22,7 @@ class ApiTokensControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "destroy revokes a token" do
-    token = api_tokens(:chrome_extension)
+    token = api_tokens(:agent)
     assert_difference "ApiToken.count", -1 do
       delete business_api_token_path(token)
     end

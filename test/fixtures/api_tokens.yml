@@ -1,14 +1,4 @@
-<% token_digest = Digest::SHA256.hexdigest("test_token_abc123") %>
-
-chrome_extension:
-  user: daniel
-  token_digest: <%= token_digest %>
-  name: Chrome extension
-  purpose: chrome_extension
-  last_used_at: 2026-02-20 10:00:00
-
 agent:
   user: daniel
   token_digest: <%= Digest::SHA256.hexdigest("test_token_agent") %>
   name: Agent
-  purpose: agent

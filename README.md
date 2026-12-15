@@ -23,13 +23,12 @@ A single-tenant Rails app that runs the billing for one freelance consultancy in
 
 - **Clients** — manage customers with addresses, locale (EN/JA), and payment method (bank transfer or Stripe)
 - **Retainers** — monthly contracts with hours, rates, and automatic invoice line item generation
-- **Extra Hours** — log additional work from the UI or via a Chrome extension, automatically billed on the next invoice
+- **Extra Hours** — log additional work, automatically billed on the next invoice
 - **Invoices** — create manually or generate monthly from active retainers; draft → sent → paid workflow
 - **PDF Generation** — renders localized invoice HTML to PDF via Cloudflare Browser Rendering
 - **Stripe Payments** — Stripe clients get a Stripe Checkout link; a webhook handles payment confirmation
 - **Email Delivery** — sends invoices as PDF attachments via Gmail SMTP
 - **Tax Export** — CSV and ZIP (all PDFs) export by calendar year
-- **Chrome Extension** — log hours directly from GitHub issues, matched to clients by repo
 - **MCP server** — invoice access for AI agents, PDFs included
 - **Bilingual** — invoices render in English or Japanese based on client locale
 
@@ -82,7 +81,7 @@ A recurring job generates the monthly invoices from active retainers on the 1st 
 - `list_clients` — clients with their tax registration numbers
 - `mark_invoice_paid` — marks a sent invoice paid on a given date and emails the client a receipt
 
-Generate a token with the purpose **Agent** on Business Settings (Chrome extension tokens are refused), then point your MCP client at `/mcp` with the token as a bearer header. For example, with Claude Code:
+Generate a token on Business Settings, then point your MCP client at `/mcp` with the token as a bearer header. For example, with Claude Code:
 
 ```bash
 claude mcp add --transport http --scope user invoices https://<your-host>/mcp \

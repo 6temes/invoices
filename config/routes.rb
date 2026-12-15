@@ -58,12 +58,6 @@ Rails.application.routes.draw do
     get :zip
   end
 
-  # JSON API for Chrome extension
-  namespace :api do
-    resources :extra_hours, only: [ :create ]
-    resources :clients, only: [ :index ]
-  end
-
   # Address form helpers
   resource :postal_code_lookup, only: [ :show ]
   resource :address_fields, only: [ :show ]

@@ -18,12 +18,6 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Bearer error="invalid_token"', response.headers["WWW-Authenticate"]
   end
 
-  test "refuses a Chrome extension token" do
-    post mcp_path, params: initialize_request, headers: auth("test_token_abc123"), as: :json
-    assert_response :forbidden
-    assert_nil response.headers["WWW-Authenticate"]
-  end
-
   test "initializes with a read invoices token" do
     post mcp_path, params: initialize_request, headers: auth, as: :json
 
