@@ -22,10 +22,22 @@ module RequestPathWithoutToken
     return super unless token
 
     event = event.dup
-    path = event.payload[:path].split("/").map { CGI.unescapeURIComponent(it) == token ? "[FILTERED]" : it }.join("/")
-    event.payload = event.payload.merge(path:)
+    location, separator, query = event.payload[:path].partition("?")
+    location = location.split("/").map { CGI.unescapeURIComponent(it) == token ? "[FILTERED]" : it }.join("/")
+    event.payload = event.payload.merge(path: "#{location}#{separator}#{query}")
     super
   end
 end
 
 RailsSemanticLogger::ActionController::LogSubscriber.prepend RequestPathWithoutToken
+
+# The Rack middleware logs the path at debug level before any route has matched,
+# so there are no path parameters to compare with.
+module StartedRequestWithoutToken
+  private
+    def started_request_message(request)
+      super.tap { it[:payload][:path] = RequestPathFilter.filter(it[:payload][:path]) }
+    end
+end
+
+RailsSemanticLogger::Rack::Logger.prepend StartedRequestWithoutToken
