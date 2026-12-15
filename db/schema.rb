@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", null: false
@@ -87,7 +87,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090000) do
     t.string "contact_name"
     t.datetime "created_at", null: false
     t.string "email", null: false
-    t.text "github_repos"
     t.string "locale", default: "en", null: false
     t.string "name", null: false
     t.string "payment_method", default: "bank_transfer", null: false

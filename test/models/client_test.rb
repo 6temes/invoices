@@ -67,21 +67,6 @@ class ClientTest < ActiveSupport::TestCase
     assert_nil clients(:acme).active_retainer
   end
 
-  test "github_repos returns deserialized array" do
-    assert_equal [ "acme/web-app", "acme/api" ], clients(:acme).github_repos
-  end
-
-  test "github_repos defaults to empty array" do
-    client = Client.new
-    assert_equal [], client.github_repos
-  end
-
-  test "github_repos round-trips through assignment" do
-    client = clients(:acme)
-    client.github_repos = [ "new/repo", "another/repo" ]
-    assert_equal [ "new/repo", "another/repo" ], client.github_repos
-  end
-
   test "has many associations" do
     client = clients(:acme)
     assert client.retainers.any?

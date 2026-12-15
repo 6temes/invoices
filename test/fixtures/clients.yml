@@ -6,7 +6,6 @@ acme:
   payment_method: bank_transfer
   payment_terms_days: 30
   stripe_customer_id:
-  github_repos: '["acme/web-app", "acme/api"]'
   tax_registration_number: T1234567890123
 
 sakura:
@@ -17,7 +16,6 @@ sakura:
   payment_method: stripe
   payment_terms_days: 15
   stripe_customer_id: cus_test_sakura123
-  github_repos: '["sakura-tech/portal"]'
 
 fuji:
   name: Fuji Design LLC
@@ -27,4 +25,3 @@ fuji:
   payment_method: bank_transfer
   payment_terms_days: 30
   stripe_customer_id:
-  github_repos: '["fuji-design/website"]'

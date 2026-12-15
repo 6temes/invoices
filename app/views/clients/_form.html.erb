@@ -53,12 +53,6 @@
     <%= render "addresses/fields", form: a, address: a.object %>
   <% end %>
 
-  <h3 class="mt-2">GitHub Repos</h3>
-  <div class="form-group">
-    <%= f.label :github_repos_text, "One repo per line (e.g. org/repo)" %>
-    <%= f.text_area :github_repos_text, value: client.github_repos.join("\n"), rows: 4 %>
-  </div>
-
   <div class="form-actions">
     <%= f.submit "Save", class: "btn btn-primary", data: { turbo_submits_with: "Saving..." } %>
     <%= link_to "Cancel", client.persisted? ? client_path(client) : clients_path, class: "btn" %>
