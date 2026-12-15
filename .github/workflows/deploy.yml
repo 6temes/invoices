@@ -30,6 +30,7 @@ jobs:
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
       DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
       DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
       WG_MAINFRAME_IP: ${{ secrets.WG_MAINFRAME_IP }}
       METRICS_BIND_IP: ${{ secrets.METRICS_BIND_IP }}
@@ -42,7 +43,7 @@ jobs:
       - name: Preflight required secrets
         run: |
           missing=0
-          for var in DEPLOY_HOST DEPLOY_SSH_PORT METRICS_BIND_IP WG_MAINFRAME_IP LITESTREAM_SFTP_HOST_KEY LITESTREAM_SFTP_USER RAILS_MASTER_KEY; do
+          for var in DEPLOY_HOST DEPLOY_HOST_KEY DEPLOY_SSH_PORT METRICS_BIND_IP WG_MAINFRAME_IP LITESTREAM_SFTP_HOST_KEY LITESTREAM_SFTP_USER RAILS_MASTER_KEY; do
             if [ -z "${!var}" ]; then
               echo "::error::Required secret/var $var is empty"
               missing=1
@@ -85,9 +86,6 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Install Kamal
-        run: gem install kamal
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -99,18 +97,25 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+      # The host key is pinned, not scanned: an ssh-keyscan on every deploy trusts whatever answers
+      # that day. Kamal looks a host up under its name and its IP and wants a key for both;
+      # HostKeyAlias makes it, and ssh, use the one name written here. StrictHostKeyChecking is
+      # for Kamal too: its SSH library otherwise accepts a host it has no entry for.
       - name: Configure SSH
         run: |
-          ssh-keyscan -p "$DEPLOY_SSH_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s %s\n' "$DEPLOY_HOST" "$DEPLOY_HOST_KEY" >> ~/.ssh/known_hosts
           printf '%s\n' \
             "Host $DEPLOY_HOST" \
             "  Port $DEPLOY_SSH_PORT" \
+            "  HostKeyAlias $DEPLOY_HOST" \
+            "  StrictHostKeyChecking yes" \
             "  ServerAliveInterval 15" \
             "  ServerAliveCountMax 4" \
             >> ~/.ssh/config
 
       - name: Deploy
-        run: kamal deploy
+        run: bundle exec kamal deploy
 
       - name: Verify deployment
         run: ssh "deploy@$DEPLOY_HOST" "docker ps --filter label=service=invoices --filter status=running --format '{{.Names}}'" | grep -q "$DEPLOY_SHA"
