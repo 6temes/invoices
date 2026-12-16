@@ -48,7 +48,8 @@ class TaxExportsControllerTest < ActionDispatch::IntegrationTest
 
   test "csv writes a client name that a spreadsheet would run as a formula as text" do
     formula = '=HYPERLINK("https://example.com","x")'
-    [ formula, "+1", "-1", "@SUM(A1)", "\tTab", "\rReturn", "\nNewline", " =1+1" ].each do |name|
+    [ formula, "+1", "-1", "@SUM(A1)", "\tTab", "\rReturn", "\nNewline", " =1+1",
+      "＝1+1", "＋1", "－1", "＠SUM(A1)" ].each do |name|
       clients(:acme).update_columns(name:)
 
       assert_equal "'#{name}", csv_row(2026, "145")["client_name"]
