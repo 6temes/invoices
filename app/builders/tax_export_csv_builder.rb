@@ -3,7 +3,7 @@ class TaxExportCsvBuilder
 
   # Characters that start a spreadsheet formula, plus the whitespace some
   # importers strip from in front of one.
-  FORMULA_PREFIX = /\A[=+\-@\t\r\n]/
+  FORMULA_PREFIX = /\A[=+\-@\t\r\n ]/
 
   def initialize(invoices)
     @invoices = invoices
