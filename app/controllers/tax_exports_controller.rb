@@ -14,17 +14,7 @@ class TaxExportsController < ApplicationController
   end
 
   def csv
-    csv_data = CSV.generate do |csv|
-      csv << %w[invoice_number issue_date paid_on client_name subtotal tax_amount total status]
-      invoices_for_year.each do |inv|
-        csv << [
-          inv.invoice_number, inv.issue_date, inv.paid_on,
-          inv.client.name, inv.subtotal, inv.tax_amount, inv.total, inv.status
-        ]
-      end
-    end
-
-    send_data csv_data, filename: "invoices_#{@year}.csv", type: "text/csv"
+    send_data TaxExportCsvBuilder.new(invoices_for_year).to_csv, filename: "invoices_#{@year}.csv", type: "text/csv"
   end
 
   def zip
