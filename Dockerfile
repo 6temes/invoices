@@ -23,7 +23,7 @@ RUN apt-get update -qq && \
 
 # Litestream for the entrypoint's restore, from the digest the replication accessory runs, so
 # restore and replication are always the same version.
-COPY --from=litestream/litestream:0.5.20-scratch@sha256:002a4907c4c9953f632908373a95ecd4f3342d76ab8cbc757e182de632aa77ae /usr/local/bin/litestream /usr/local/bin/litestream
+COPY --from=litestream/litestream:0.5.21-scratch@sha256:1d27972093a7f6c0f2ca2f0af051b22520f8dcc7322cc84014776a3d0cdb9575 /usr/local/bin/litestream /usr/local/bin/litestream
 
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
 ENV RAILS_ENV="production" \
