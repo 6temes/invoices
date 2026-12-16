@@ -53,7 +53,7 @@ class ClientsController < ApplicationController
 
   def client_params
     params.expect(client: [
-      :contact_name, :email, :locale, :name, :payment_method, :payment_terms_days, :github_repos_text, :tax_registration_number,
+      :contact_name, :email, :locale, :name, :payment_method, :payment_terms_days, :tax_registration_number,
       address_attributes: [ :id, :country_code, :postal_code, :administrative_area,
                             :locality, :sublocality, :street, :extended, :_destroy ]
     ])

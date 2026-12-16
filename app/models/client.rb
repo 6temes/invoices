@@ -18,8 +18,6 @@ class Client < ApplicationRecord
   enum :locale, %w[ en ja ].index_by(&:itself)
   enum :payment_method, %w[ bank_transfer stripe ].index_by(&:itself)
 
-  serialize :github_repos, coder: JSON, default: []
-
   validates :contact_name, presence: true
   validates :name, presence: true
   validates :email, presence: true
@@ -54,14 +52,6 @@ class Client < ApplicationRecord
 
   def active_retainer
     retainers.active.first
-  end
-
-  def github_repos_text=(text)
-    self.github_repos = text.split("\n").map(&:strip).reject(&:blank?)
-  end
-
-  def github_repos_text
-    Array(github_repos).join("\n")
   end
 
   private

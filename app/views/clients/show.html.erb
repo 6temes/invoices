@@ -52,16 +52,6 @@
           </div>
         </div>
       <% end %>
-      <% if @client.github_repos.any? %>
-        <div class="detail-section">
-          <div class="detail-label">GitHub repos</div>
-          <div class="detail-value">
-            <% @client.github_repos.each do |repo| %>
-              <div class="text-mono"><%= repo %></div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
     </div>
   </div>
 
