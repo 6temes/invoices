@@ -1,7 +1,8 @@
 class TaxExportCsvBuilder
   HEADERS = %w[ invoice_number issue_date paid_on client_name subtotal tax_amount total status ].freeze
 
-  # A spreadsheet runs a cell that starts with one of these as a formula.
+  # Characters that start a spreadsheet formula, plus the whitespace some
+  # importers strip from in front of one.
   FORMULA_PREFIX = /\A[=+\-@\t\r\n]/
 
   def initialize(invoices)
