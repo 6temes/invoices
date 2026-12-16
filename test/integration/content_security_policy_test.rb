@@ -20,6 +20,7 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
 
     assert_equal %w[ 'self' ], directive("base-uri")
     assert_equal %w[ 'self' https://checkout.stripe.com ], directive("form-action")
+    assert directive("script-src").any? { it.start_with?("'nonce-") }
   end
 
   private

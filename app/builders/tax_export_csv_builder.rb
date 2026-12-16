@@ -2,7 +2,7 @@ class TaxExportCsvBuilder
   HEADERS = %w[ invoice_number issue_date paid_on client_name subtotal tax_amount total status ].freeze
 
   # A spreadsheet runs a cell that starts with one of these as a formula.
-  FORMULA_PREFIX = /\A[=+\-@\t\r]/
+  FORMULA_PREFIX = /\A[=+\-@\t\r\n]/
 
   def initialize(invoices)
     @invoices = invoices
@@ -11,7 +11,7 @@ class TaxExportCsvBuilder
   def to_csv
     CSV.generate do |csv|
       csv << HEADERS
-      @invoices.each { csv << row(it).map { text_only(it) } }
+      @invoices.each { |invoice| csv << row(invoice).map { text_only(it) } }
     end
   end
 
