@@ -42,6 +42,32 @@ class MailDeliveryJobTest < ActionMailer::TestCase
     end
   end
 
+  test "a reminder waiting for its retry is dropped once the invoice is paid" do
+    server.raises(Net::OpenTimeout)
+    InvoiceMailer.send_reminder(@invoice).deliver_later
+    perform_enqueued_jobs
+    assert_enqueued_jobs 1
+
+    pay @invoice
+    Mail::TestMailer.any_instance.expects(:deliver!).never
+    perform_enqueued_jobs
+
+    assert_no_enqueued_jobs
+  end
+
+  test "a partial payment notice waiting for its retry is dropped once the invoice is paid" do
+    server.raises(Net::OpenTimeout)
+    InvoiceMailer.send_partial_payment(@invoice, { amount_received: 20_000, amount_remaining: 130_000 }).deliver_later
+    perform_enqueued_jobs
+    assert_enqueued_jobs 1
+
+    pay @invoice
+    Mail::TestMailer.any_instance.expects(:deliver!).never
+    perform_enqueued_jobs
+
+    assert_no_enqueued_jobs
+  end
+
   test "the last attempt raises, within minutes of the first" do
     server.raises(Net::OpenTimeout)
 
@@ -57,4 +83,6 @@ class MailDeliveryJobTest < ActionMailer::TestCase
 
   private
     def server = Mail::TestMailer.any_instance.stubs(:deliver!)
+
+    def pay(invoice) = invoice.update_columns(status: "paid", paid_on: Date.current)
 end

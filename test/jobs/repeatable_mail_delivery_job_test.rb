@@ -18,6 +18,19 @@ class RepeatableMailDeliveryJobTest < ActionMailer::TestCase
     end
   end
 
+  test "a recovery mail waiting for its retry is dropped once its link was used or voided" do
+    server.raises(Net::ReadTimeout)
+    @user.send_passkey_recovery
+    perform_enqueued_jobs
+    assert_enqueued_jobs 1
+
+    @user.void_passkey_ceremonies
+    Mail::TestMailer.any_instance.expects(:deliver!).never
+    perform_enqueued_jobs
+
+    assert_no_enqueued_jobs
+  end
+
   test "a refused recipient fails at once" do
     server.raises(Net::SMTPFatalError.new("550 no such user"))
 
