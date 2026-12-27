@@ -16,4 +16,10 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
 
     assert_reject_connection { connect }
   end
+
+  test "rejects a session cookie that is signed but not encrypted" do
+    cookies.signed[:session_id] = sessions(:daniel_session).id
+
+    assert_reject_connection { connect }
+  end
 end
