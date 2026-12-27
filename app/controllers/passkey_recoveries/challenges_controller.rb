@@ -2,7 +2,6 @@ class PasskeyRecoveries::ChallengesController < ApplicationController
   include PasskeyCeremony
 
   allow_unauthenticated_access
-  # The caller is a fetch, which would follow the usual redirect and read the page it leads to.
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { head :too_many_requests }
 
   def create

@@ -1,5 +1,4 @@
 module PasskeysHelper
-  # The data attributes of a form that runs a passkey ceremony before it is sent.
   def passkey_ceremony_data(ceremony, challenge_url:)
     {
       action: "submit->passkey##{ceremony} turbo:submit-end->passkey#clear turbo:morph@document->passkey#detect",

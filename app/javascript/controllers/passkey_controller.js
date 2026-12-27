@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Runs a passkey ceremony before its form is sent: asks the server for options, lets the
-// browser prompt, and puts the answer in the form's credential field.
 export default class extends Controller {
   static targets = ['button', 'credential', 'unsupported', 'cancelled', 'duplicate', 'stale', 'failed']
   static values = { challengeUrl: String }
