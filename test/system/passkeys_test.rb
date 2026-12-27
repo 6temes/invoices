@@ -44,6 +44,16 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     assert_current_path new_session_path
   end
 
+  test "a passkey attempt that is rate limited is told to wait" do
+    visit new_session_path
+    page.execute_script "window.fetch = () => Promise.resolve(new Response('', { status: 429 }))"
+
+    click_on "Sign in with passkey"
+
+    assert_text "Too many attempts. Wait a few minutes, then try again."
+    assert_button "Sign in with passkey", disabled: false
+  end
+
   test "Business Settings confirms with a passkey, then adds a second one" do
     add_passkey_through_recovery_link
     sign_in
