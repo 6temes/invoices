@@ -10,18 +10,8 @@ class BrowserErrorReportingTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='informant-browser']", count: 1
   end
 
-  test "the sign-in and password-reset pages cannot report browser errors" do
-    [ new_session_path, new_password_path, edit_password_path(users(:daniel).password_reset_token) ].each do |path|
-      get path
-
-      assert_response :success
-      assert_select "form"
-      assert_select "meta[name='informant-browser']", count: 0
-    end
-  end
-
-  test "the passkey recovery pages cannot report browser errors" do
-    [ new_passkey_recovery_path, passkey_recovery_path(users(:daniel).generate_token_for(:passkey_recovery)) ].each do |path|
+  test "the signed-out pages cannot report browser errors" do
+    [ new_session_path, new_passkey_recovery_path, passkey_recovery_path(users(:daniel).generate_token_for(:passkey_recovery)) ].each do |path|
       get path
 
       assert_response :success

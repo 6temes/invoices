@@ -30,7 +30,7 @@ A single-tenant Rails app that runs the billing for one freelance consultancy in
 - **Email Delivery** — sends invoices as PDF attachments via Gmail SMTP
 - **Tax Export** — CSV and ZIP (all PDFs) export by calendar year
 - **MCP server** — invoice access for AI agents, PDFs included
-- **Passkey sign-in**: sign in with a passkey (WebAuthn) beside the password, and add one through a one-time emailed link
+- **Passkey sign-in**: sign in with a passkey (WebAuthn), with no password anywhere, and add one through a one-time emailed link
 - **Bilingual** — invoices render in English or Japanese based on client locale
 
 ## Setup
@@ -41,6 +41,12 @@ A single-tenant Rails app that runs the billing for one freelance consultancy in
 bin/setup       # Install dependencies, prepare the database
 bin/dev         # Start the development server
 ```
+
+Sign-in is by passkey only, and the seeded user `taro@example.com` starts without one:
+
+1. Open `http://localhost:3000` exactly. A passkey is bound to that address, so an IP address or another port cannot use it.
+2. On the sign-in page, follow "Email me a link to add a passkey" and enter the seeded address. The mail opens in a browser tab.
+3. Follow the link in the mail and add a passkey. On a machine without an authenticator, the WebAuthn panel in Chrome DevTools provides a virtual one.
 
 ## Testing
 
@@ -97,10 +103,18 @@ Keep the token out of the repo: no `.mcp.json`, no committed settings.
 
 Deployed with [Kamal](https://kamal-deploy.org) and Docker to a single VPS, behind a Cloudflare Tunnel. **CI/CD deploys automatically on merge to `main`** (GitHub Actions runs `kamal deploy`); infrastructure values come from GitHub Actions secrets, never from the repo. SQLite databases and Active Storage files persist on a mounted volume.
 
-A new production database starts with a sample business and no login: the seeds create their sample user in development and test only. Create yours from `bin/kamal console`:
+A new production database starts with a sample business and no login: the seeds create their sample user in development and test only. The first passkey is added through an emailed link, so configure mail delivery first. Then create your user from `bin/kamal console`, and check the address, because the link goes there:
 
 ```ruby
-User.create!(email_address: "you@example.com", password: "a long passphrase of your own")
+User.create!(email_address: "you@example.com")
+```
+
+On the sign-in page, follow "Email me a link to add a passkey" and add your passkey from the mail. Then add a second one on Business Settings, on a device that would survive losing the first.
+
+If mail is down and no passkey works, the same console prints the mail, and its link is good for 15 minutes:
+
+```ruby
+puts PasskeysMailer.recovery(User.take).text_part.decoded
 ```
 
 ## Tech Stack

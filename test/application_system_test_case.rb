@@ -27,11 +27,6 @@ Capybara::Selenium::Driver::ChromeDriver.prepend ChromeSessionResetWithoutWildca
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 900 ] do |driver_option|
     driver_option.add_argument("--disable-back-forward-cache")
-    # The login test submits the fixture password, which is in Chrome's breached
-    # password list. Leak detection then opens a browser dialog a few seconds
-    # later, and while it is up the tab ignores clicks, so whichever test runs
-    # next loses its clicks without any error.
-    driver_option.add_preference("profile.password_manager_leak_detection", false)
     driver_option.add_argument("--disable-dev-shm-usage") if ENV["CI"]
   end
 
@@ -104,14 +99,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     session = users(:daniel).sessions.create! user_agent: "System Test", ip_address: "127.0.0.1"
 
     cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
-    cookie_jar.signed[:session_id] = session.id
+    cookie_jar.encrypted[:session_id] = session.id
 
     # Call page.visit directly to bypass wait_for_stimulus on this throwaway page.
     page.visit new_session_path
 
     page.driver.browser.manage.add_cookie(
       name: "session_id",
-      value: cookie_jar[:session_id],
+      # The browser stores the value as given; Rack unescapes it on the way back in.
+      value: Rack::Utils.escape(cookie_jar[:session_id]),
       path: "/"
     )
   end

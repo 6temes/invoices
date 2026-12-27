@@ -21,7 +21,6 @@ Rails.application.routes.draw do
     resource :challenge, only: :create, module: :sessions
     resource :confirmation, only: :create, module: :sessions
   end
-  resources :passwords, param: :token, only: [ :new, :create, :edit, :update ]
   resources :passkey_recoveries, param: :token, only: %i[ new create show update ]
   # A resource nested in the line above would name the segment :passkey_recovery_token, and the
   # log filters find a link's token by the name :token.

@@ -851,13 +851,6 @@ turbo-frame#address-country-fields[busy] {
   color: var(--color-danger);
 }
 
-.login-divider {
-  margin: 1.25rem 0;
-  font-size: 13px;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
 .login-intro {
   margin-bottom: 1.25rem;
   font-size: 13px;

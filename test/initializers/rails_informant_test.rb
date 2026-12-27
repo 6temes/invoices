@@ -36,22 +36,22 @@ class RailsInformantTest < ActiveSupport::TestCase
 
   test "breadcrumbs leave out the token in a request path and a redirect" do
     buffer = RailsInformant::BreadcrumbBuffer.new
-    buffer.record category: "process_action.action_controller", message: "process_action", metadata: { path: "/passwords/abc--def/edit" }
+    buffer.record category: "process_action.action_controller", message: "process_action", metadata: { path: "/passkey_recoveries/abc--def/challenge" }
     buffer.record category: "redirect_to.action_controller", message: "redirect_to", metadata: { location: "https://checkout.stripe.com/c/pay/cs_test_a1b2" }
 
     paths = buffer.flush.map { it[:metadata].values_at(:path, :location).compact.sole }
-    assert_equal [ "/passwords/[FILTERED]/edit", "https://checkout.stripe.com/c/pay/[FILTERED]" ], paths
+    assert_equal [ "/passkey_recoveries/[FILTERED]/challenge", "https://checkout.stripe.com/c/pay/[FILTERED]" ], paths
   end
 
-  test "a browser error on a password-reset page is stored without the reset token" do
+  test "a browser error on a passkey recovery page is stored without the recovery token" do
     RailsInformant.stubs(:initialized?).returns(true)
-    page = "https://example.com/passwords/abc--def/edit"
+    page = "https://example.com/passkey_recoveries/abc--def"
     app_frame = "    at https://example.com/assets/application-abc1234.js:2:3"
     page_frame = "    at #{page}:1:5"
     context = RailsInformant::BrowserReport::Context.new(rendered_at: Time.current, request_id: nil, revision: nil, user_context: nil)
 
     [ "#{app_frame}\n#{page_frame}", page_frame ].each do |stack|
-      report = { "breadcrumbs" => [ { "category" => "turbo.visit", "message" => "/passwords/abc--def/edit" } ],
+      report = { "breadcrumbs" => [ { "category" => "turbo.visit", "message" => "/passkey_recoveries/abc--def" } ],
         "kind" => "error", "message" => "Cannot load? #{page}", "name" => "TypeError", "stack" => stack, "url" => page }
       RailsInformant::ErrorRecorder.record_browser report, context:, base_url: "https://example.com", remote_ip: "192.0.2.1", user_agent: "Test"
     end

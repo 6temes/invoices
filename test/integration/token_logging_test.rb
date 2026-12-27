@@ -66,15 +66,6 @@ class TokenLoggingTest < ActionDispatch::IntegrationTest
     assert_logged_without "cs_test_open"
   end
 
-  test "request logs leave out a password reset token, including in its redirect" do
-    token = User.take.password_reset_token
-
-    put password_path(token), params: { password: "a long new passphrase", password_confirmation: "a different passphrase" }
-
-    assert_redirected_to edit_password_path(token)
-    assert_logged_without token
-  end
-
   test "request logs leave out the credential of a passkey sign-in" do
     user = users(:daniel)
     register_passkey_for user

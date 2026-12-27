@@ -13,8 +13,8 @@ class PasskeyChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_nil session[:passkey_registration_challenge]
   end
 
-  test "a password sign-in is no fresh check" do
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+  test "a session that made no passkey check gets no challenge" do
+    sign_in_as @user
 
     post business_passkey_challenge_path
 
@@ -38,7 +38,7 @@ class PasskeyChallengesControllerTest < ActionDispatch::IntegrationTest
   test "a fresh check from an earlier session does not carry into the next one" do
     sign_in_with_passkey @user
     delete session_path
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+    sign_in_as @user
 
     post business_passkey_challenge_path
 

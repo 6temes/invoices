@@ -1,5 +1,5 @@
 # Passkey state that belongs to one browser, kept in the encrypted Rails session cookie: the
-# challenge of a ceremony in progress, and the mark a passkey check leaves behind. The signed
+# challenge of a ceremony in progress, and the mark a passkey check leaves behind. The
 # session_id cookie cannot carry either, because a copy of it in another browser would then
 # inherit the check.
 module PasskeyCeremony

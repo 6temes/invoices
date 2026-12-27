@@ -157,7 +157,7 @@ class PasskeyTest < ActiveSupport::TestCase
 
   test "an assertion carrying another user's handle returns nothing" do
     register_passkey_for @user
-    other = User.create!(email_address: "other@example.com", password: "another password")
+    other = User.create!(email_address: "other@example.com")
     credential, challenge = passkey_assertion_for(@user, user_handle: other.webauthn_id)
 
     assert_nil User.authenticate_by_passkey(credential:, challenge:)
@@ -261,7 +261,7 @@ class PasskeyTest < ActiveSupport::TestCase
 
   test "the signed-in user is confirmed by their own passkey only" do
     register_passkey_for @user
-    other = User.create!(email_address: "other@example.com", password: "another password")
+    other = User.create!(email_address: "other@example.com")
     credential, challenge = passkey_assertion_for(@user)
 
     assert_not other.confirm_with_passkey(credential:, challenge:)

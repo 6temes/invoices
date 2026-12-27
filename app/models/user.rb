@@ -1,16 +1,12 @@
 class User < ApplicationRecord
-  PASSWORD_MINIMUM_LENGTH = 12
   PASSKEY_RECOVERY_LINK_LIFETIME = 15.minutes
   PASSKEY_RECOVERY_MAIL_INTERVAL = 5.minutes
 
-  has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
   has_many :passkeys, dependent: :destroy
 
   attribute :webauthn_id, default: -> { WebAuthn.generate_user_handle }
-
-  validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
