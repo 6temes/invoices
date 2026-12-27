@@ -9,6 +9,7 @@
 <% if duplicate %>
   <p class="passkey-message" role="alert" data-passkey-target="duplicate" hidden><%= duplicate %></p>
 <% end %>
+<p class="passkey-message" role="alert" data-passkey-target="limited" hidden>Too many attempts. Wait a few minutes, then try again.</p>
 <p class="passkey-message" role="alert" data-passkey-target="stale" hidden>Reload this page and try again.</p>
 <p class="passkey-message" role="alert" data-passkey-target="failed" hidden>Something went wrong with the passkey. Try again.</p>
 <noscript><p class="passkey-message">Passkeys need JavaScript.</p></noscript>

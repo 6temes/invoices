@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ['button', 'credential', 'unsupported', 'cancelled', 'duplicate', 'stale', 'failed']
+  static targets = ['button', 'credential', 'unsupported', 'cancelled', 'duplicate', 'limited', 'stale', 'failed']
   static values = { challengeUrl: String }
 
   #abort = null
@@ -70,6 +70,7 @@ export default class extends Controller {
       redirect: 'manual',
       signal: this.#abort.signal
     })
+    if (response.status === 429) throw new DOMException('Too many challenges', 'RateLimitedError')
     if (!response.ok) throw new DOMException('No challenge', 'StaleChallengeError')
 
     return response.json()
@@ -83,6 +84,8 @@ export default class extends Controller {
         return this.#show(this.hasDuplicateTarget ? this.duplicateTarget : this.failedTarget)
       case 'NotAllowedError':
         return this.#show(this.cancelledTarget)
+      case 'RateLimitedError':
+        return this.#show(this.limitedTarget)
       case 'StaleChallengeError':
         return this.#show(this.staleTarget)
       default:
@@ -92,7 +95,7 @@ export default class extends Controller {
   }
 
   #show (message) {
-    for (const target of [this.cancelledTarget, this.failedTarget, this.staleTarget, ...this.duplicateTargets]) {
+    for (const target of [this.cancelledTarget, this.failedTarget, this.limitedTarget, this.staleTarget, ...this.duplicateTargets]) {
       target.hidden = target !== message
     }
   }
