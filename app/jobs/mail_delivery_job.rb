@@ -1,6 +1,6 @@
 class MailDeliveryJob < ActionMailer::MailDeliveryJob
   # The server has not accepted the message when one of these is raised, so a retry does not send
-  # it twice. Only a server that refuses the closing QUIT would break that, against RFC 5321.
+  # it twice. That relies on SmtpDelivery, which raises nothing once the message is accepted.
   # Authentication is here because Gmail's temporary 454 refusal raises the same class as a wrong
   # password, and SMTPUnknownError because a 4xx reply to DATA raises it.
   UNSENT_ERRORS = [

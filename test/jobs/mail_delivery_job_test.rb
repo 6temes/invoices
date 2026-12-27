@@ -46,7 +46,7 @@ class MailDeliveryJobTest < ActionMailer::TestCase
     server.raises(Net::OpenTimeout)
     InvoiceMailer.send_reminder(@invoice).deliver_later
     perform_enqueued_jobs
-    assert_enqueued_jobs 1
+    assert_enqueued_jobs 1, only: MailDeliveryJob
 
     pay @invoice
     Mail::TestMailer.any_instance.expects(:deliver!).never
@@ -56,16 +56,38 @@ class MailDeliveryJobTest < ActionMailer::TestCase
   end
 
   test "a partial payment notice waiting for its retry is dropped once the invoice is paid" do
+    attach_deliverables @invoice
     server.raises(Net::OpenTimeout)
-    InvoiceMailer.send_partial_payment(@invoice, { amount_received: 20_000, amount_remaining: 130_000 }).deliver_later
+    @invoice.notice_partial_payment transfer(received: 100_000)
     perform_enqueued_jobs
-    assert_enqueued_jobs 1
+    assert_enqueued_jobs 1, only: MailDeliveryJob
 
     pay @invoice
     Mail::TestMailer.any_instance.expects(:deliver!).never
     perform_enqueued_jobs
 
     assert_no_enqueued_jobs
+  end
+
+  test "a transfer notice waiting for its retry gives way to the notice of a later transfer" do
+    attach_deliverables @invoice
+    server.raises(Net::OpenTimeout)
+    @invoice.notice_partial_payment transfer(received: 100_000)
+    perform_enqueued_jobs
+    @invoice.notice_partial_payment transfer(received: 200_000)
+    assert_enqueued_jobs 2, only: MailDeliveryJob
+
+    assert_includes only_delivered_text, "200,000"
+  end
+
+  test "a credit notice waiting for its retry gives way to the notice of a later draw" do
+    server.raises(Net::OpenTimeout)
+    draw 20_000
+    perform_enqueued_jobs
+    draw 30_000
+    assert_enqueued_jobs 2, only: MailDeliveryJob
+
+    assert_includes only_delivered_text, "30,000"
   end
 
   test "the last attempt raises, within minutes of the first" do
@@ -83,6 +105,24 @@ class MailDeliveryJobTest < ActionMailer::TestCase
 
   private
     def server = Mail::TestMailer.any_instance.stubs(:deliver!)
+
+    def transfer(received:)
+      Invoice::PendingPayment.new(amount_received: received, amount_remaining: @invoice.total - received,
+        instructions_url: "https://payments.stripe.com/bank_transfers/instructions/test_example",
+        bank_details: { bank_name: "Example Bank", branch_name: "Sample Branch", account_type: "futsu",
+                        account_number: "1234567", account_holder_name: "Example Consulting" })
+    end
+
+    def draw(amount)
+      @invoice.update_columns paid_amount: @invoice.paid_amount + amount
+      InvoiceMailer.send_partial_payment(@invoice, { amount_received: amount, amount_remaining: @invoice.amount_due }).deliver_later
+    end
+
+    def only_delivered_text
+      Mail::TestMailer.any_instance.unstub(:deliver!)
+      perform_enqueued_jobs
+      ActionMailer::Base.deliveries.sole.text_part.decoded
+    end
 
     def pay(invoice) = invoice.update_columns(status: "paid", paid_on: Date.current)
 end

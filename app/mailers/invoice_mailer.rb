@@ -1,6 +1,7 @@
 class InvoiceMailer < ApplicationMailer
-  # A delayed or retried delivery can run after the client has paid.
-  before_deliver -> { throw :abort unless @invoice.sent? }, if: -> { action_name.in?(%w[ send_partial_payment send_reminder ]) }
+  # A delayed or retried delivery can run after the client has paid, in full or in part.
+  before_deliver -> { throw :abort unless @invoice.can_send_reminder? }, if: -> { action_name == "send_reminder" }
+  before_deliver -> { throw :abort unless @invoice.partial_payment_current?(@pending_payment) }, if: -> { action_name == "send_partial_payment" }
 
   def send_invoice(invoice)
     @invoice = invoice
