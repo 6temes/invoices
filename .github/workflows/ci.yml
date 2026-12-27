@@ -33,6 +33,19 @@ jobs:
       - name: Scan gems for known security vulnerabilities
         run: bundle exec bundler-audit check --update
       
+  image-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the production image
+        run: docker build .
+
   importmap-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
