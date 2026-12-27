@@ -30,15 +30,13 @@ module PasskeyCeremony
       session[:passkey_check] = { "session_id" => Current.session.id, "at" => Time.current.iso8601 }
     end
 
-    # With the last passkey gone the check has nothing left to stand on: the next passkey
-    # is added through the emailed link, as the warning before the removal says.
-    def forget_passkey_check
-      session.delete :passkey_check
-    end
-
+    # The check ends with the owner's last passkey: the next one is added through the emailed
+    # link, as the warning before that removal says. The mark cannot be deleted instead, because
+    # an earlier copy of the cookie still carries it.
     def fresh_passkey_check?
       mark = session[:passkey_check]
 
-      mark.present? && mark["session_id"] == Current.session.id && Time.iso8601(mark["at"]).after?(FRESH_CHECK_LIFETIME.ago)
+      mark.present? && mark["session_id"] == Current.session.id &&
+        Time.iso8601(mark["at"]).after?(FRESH_CHECK_LIFETIME.ago) && Current.user.passkeys.exists?
     end
 end

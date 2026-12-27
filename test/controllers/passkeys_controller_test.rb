@@ -229,6 +229,19 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "the cookies from before the last passkey was removed start no registration afterwards" do
+    sign_in_with_passkey @user
+    earlier = open_session
+    cookies.to_hash.each { |name, value| earlier.cookies[name] = value }
+
+    delete business_passkey_path(@passkey)
+
+    earlier.get edit_business_path
+    assert_equal 200, earlier.response.status
+    earlier.post business_passkey_challenge_path
+    assert_equal 403, earlier.response.status
+  end
+
   test "removing one of two passkeys keeps the fresh check" do
     sign_in_with_passkey @user
     add_passkey name: "Phone"

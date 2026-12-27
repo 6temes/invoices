@@ -22,7 +22,6 @@ class PasskeysController < ApplicationController
   def destroy
     if fresh_passkey_check?
       Current.user.remove_passkey @passkey, keep_session: Current.session
-      forget_passkey_check if Current.user.passkeys.none?
       redirect_to edit_business_path, notice: "Passkey removed. Every other browser was signed out."
     else
       redirect_to edit_business_path, alert: "Confirm with your passkey, then remove it again."
