@@ -31,7 +31,7 @@ class Sessions::ConfirmationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an assertion by another user's passkey leaves no fresh check" do
-    stranger = User.create!(email_address: "stranger@example.com", password: "a long passphrase")
+    stranger = User.create!(email_address: "stranger@example.com")
     stranger.sessions.create!
     device = WebAuthn::FakeClient.new(WebAuthn.configuration.allowed_origins.first, authenticator: WebAuthn::FakeAuthenticator.new)
     register_passkey_for stranger, client: device

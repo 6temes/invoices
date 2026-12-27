@@ -1,6 +1,3 @@
-<% password_digest = BCrypt::Password.create("password") %>
-
 daniel:
   email_address: daniel@6temes.cat
-  password_digest: <%= password_digest %>
   webauthn_id: Zml4dHVyZS11c2VyLWhhbmRsZS1mb3ItcGFzc2tleS10ZXN0cy0wMDAx

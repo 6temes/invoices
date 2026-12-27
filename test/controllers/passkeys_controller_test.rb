@@ -161,7 +161,7 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "another user's passkey is not found" do
-    stranger = User.create!(email_address: "stranger@example.com", password: "a long passphrase")
+    stranger = User.create!(email_address: "stranger@example.com")
     stranger.sessions.create!
     theirs = register_passkey_for(stranger, client: second_device)
     sign_in_with_passkey @user
@@ -207,7 +207,7 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
   test "the last change shown is the signed-in user's own" do
     sign_in_with_passkey @user
     add_passkey name: "Phone"
-    stranger = User.create!(email_address: "stranger@example.com", password: "a long passphrase")
+    stranger = User.create!(email_address: "stranger@example.com")
     stranger.sessions.create!
     travel 1.minute
     stranger.remove_passkey register_passkey_for(stranger, name: "Theirs", client: third_device), keep_session: nil

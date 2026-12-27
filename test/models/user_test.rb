@@ -8,26 +8,8 @@ class UserTest < ActiveSupport::TestCase
     assert_equal("downcased@example.com", user.email_address)
   end
 
-  test "requires a password of at least 12 characters" do
-    user = users(:daniel)
-
-    user.password = "x" * 11
-    assert_not user.valid?
-    assert user.errors.of_kind?(:password, :too_short)
-
-    user.password = "x" * 12
-    assert user.valid?
-  end
-
-  test "keeps an existing password valid when other attributes change" do
-    user = users(:daniel)
-    user.email_address = "owner@example.com"
-
-    assert user.valid?
-  end
-
-  test "a new user gets a random handle for passkeys" do
-    user = User.create!(email_address: "new@example.com", password: "a long password")
+  test "a new user needs only an email address and gets a random handle for passkeys" do
+    user = User.create!(email_address: "new@example.com")
 
     assert_equal 64, WebAuthn.standard_encoder.decode(user.webauthn_id).bytesize
     assert_not_equal users(:daniel).webauthn_id, user.webauthn_id
