@@ -120,6 +120,17 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/pick another passkey/, flash[:alert])
   end
 
+  test "a session cookie that is signed but not encrypted signs nobody in" do
+    ActionDispatch::TestRequest.create.cookie_jar.tap do |cookie_jar|
+      cookie_jar.signed[:session_id] = @user.sessions.create!.id
+      cookies["session_id"] = cookie_jar[:session_id]
+    end
+
+    get root_path
+
+    assert_redirected_to new_session_path
+  end
+
   test "the sign-in page offers no password form and no password reset" do
     get new_session_path
 

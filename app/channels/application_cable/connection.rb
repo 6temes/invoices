@@ -9,7 +9,7 @@ module ApplicationCable
     private
 
     def find_verified_user
-      session = Session.resume(cookies.signed[:session_id])
+      session = Session.resume(cookies.encrypted[:session_id])
       session&.user || reject_unauthorized_connection
     end
   end

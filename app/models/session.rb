@@ -1,5 +1,5 @@
 class Session < ApplicationRecord
-  # LIFETIME is also the cookie's expiry, which the signed cookie enforces on its own.
+  # LIFETIME is also the cookie's expiry, which the encrypted cookie enforces on its own.
   LIFETIME = 30.days
   IDLE_TIMEOUT = 14.days
   # Recording activity at most this often keeps a write off most requests.

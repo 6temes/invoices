@@ -26,7 +26,7 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.resume(cookies.signed[:session_id]) if cookies.signed[:session_id]
+      Session.resume(cookies.encrypted[:session_id]) if cookies.encrypted[:session_id]
     end
 
     def request_authentication
@@ -45,7 +45,7 @@ module Authentication
     def start_new_session_for(user)
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
-        cookies.signed[:session_id] = { value: session.id, httponly: true, same_site: :strict, secure: Rails.env.production?, expires: Session::LIFETIME }
+        cookies.encrypted[:session_id] = { value: session.id, httponly: true, same_site: :strict, secure: Rails.env.production?, expires: Session::LIFETIME }
       end
     end
 

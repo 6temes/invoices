@@ -99,14 +99,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     session = users(:daniel).sessions.create! user_agent: "System Test", ip_address: "127.0.0.1"
 
     cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
-    cookie_jar.signed[:session_id] = session.id
+    cookie_jar.encrypted[:session_id] = session.id
 
     # Call page.visit directly to bypass wait_for_stimulus on this throwaway page.
     page.visit new_session_path
 
     page.driver.browser.manage.add_cookie(
       name: "session_id",
-      value: cookie_jar[:session_id],
+      # The browser stores the value as given; Rack unescapes it on the way back in.
+      value: Rack::Utils.escape(cookie_jar[:session_id]),
       path: "/"
     )
   end
