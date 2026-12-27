@@ -2,12 +2,18 @@
   <div class="login-card">
     <h1 class="login-title">Invoices</h1>
 
-    <% if flash[:alert] %>
-      <div class="flash flash-alert"><%= flash[:alert] %></div>
+    <%= render "shared/card_flash" %>
+
+    <%= form_with url: session_path, class: "passkey-form", data: {
+          controller: "passkey", passkey_challenge_url_value: session_challenge_path,
+          action: "submit->passkey#authenticate turbo:submit-end->passkey#clear turbo:morph@document->passkey#detect"
+        } do |form| %>
+      <%= form.hidden_field :credential, id: nil, data: { passkey_target: "credential" } %>
+      <%= form.button "Sign in with passkey", class: "btn btn-accent btn-full", hidden: true, data: { passkey_target: "button" } %>
+      <%= render "passkeys/messages" %>
     <% end %>
-    <% if flash[:notice] %>
-      <div class="flash flash-notice"><%= flash[:notice] %></div>
-    <% end %>
+
+    <p class="login-divider">or</p>
 
     <%= form_with url: session_path, class: "login-form" do |form| %>
       <div class="form-group">

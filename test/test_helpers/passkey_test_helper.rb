@@ -24,12 +24,16 @@ module PasskeyTestHelper
     user.register_passkey(credential:, challenge:, name:)
   end
 
-  def passkey_assertion_for(user, client: passkey_client, user_handle: user.webauthn_id, **client_options)
+  def passkey_assertion_for(user, **)
     options = Passkey.assertion_options
-    user_handle &&= WebAuthn.standard_encoder.decode(user_handle)
-    credential = client.get(challenge: options.challenge, user_verified: true, user_handle:, **client_options)
 
-    [ credential.to_json, Passkey::Challenge.for_assertion(options) ]
+    [ passkey_assertion_answering(options.challenge, user, **), Passkey::Challenge.for_assertion(options) ]
+  end
+
+  def passkey_assertion_answering(challenge, user, client: passkey_client, user_handle: user.webauthn_id, **client_options)
+    user_handle &&= WebAuthn.standard_encoder.decode(user_handle)
+
+    client.get(challenge:, user_verified: true, user_handle:, **client_options).to_json
   end
 end
 

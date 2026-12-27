@@ -1,0 +1,11 @@
+<%# locals: (duplicate: nil) -%>
+<%# What a passkey form says when the browser cannot run the ceremony or the ceremony fails.
+    Each line starts hidden and the passkey controller shows the one that applies. -%>
+<p class="passkey-message" data-passkey-target="unsupported" hidden>This browser cannot use passkeys. Update it to its newest version.</p>
+<p class="passkey-message" role="alert" data-passkey-target="cancelled" hidden>The passkey prompt was cancelled or timed out, or this device has no passkey for this account. Try again.</p>
+<% if duplicate %>
+  <p class="passkey-message" role="alert" data-passkey-target="duplicate" hidden><%= duplicate %></p>
+<% end %>
+<p class="passkey-message" role="alert" data-passkey-target="stale" hidden>Reload this page and try again.</p>
+<p class="passkey-message" role="alert" data-passkey-target="failed" hidden>Something went wrong with the passkey. Try again.</p>
+<noscript><p class="passkey-message">Passkeys need JavaScript.</p></noscript>

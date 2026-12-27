@@ -50,11 +50,13 @@
 
     <main class="container">
       <div id="flash_messages">
-        <% if flash[:notice] %>
-          <%= render "shared/flash", type: :notice, message: flash[:notice] %>
-        <% end %>
-        <% if flash[:alert] %>
-          <%= render "shared/flash", type: :alert, message: flash[:alert] %>
+        <% unless content_for?(:card_flash) %>
+          <% if flash[:notice] %>
+            <%= render "shared/flash", type: :notice, message: flash[:notice] %>
+          <% end %>
+          <% if flash[:alert] %>
+            <%= render "shared/flash", type: :alert, message: flash[:alert] %>
+          <% end %>
         <% end %>
       </div>
 

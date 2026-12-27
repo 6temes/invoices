@@ -8,6 +8,12 @@ module SessionTestHelper
     end
   end
 
+  # Runs the ceremony over HTTP, so this client's cookies carry what a passkey sign-in leaves.
+  def sign_in_with_passkey(user, **)
+    post session_challenge_path
+    post session_path, params: { credential: passkey_assertion_answering(response.parsed_body["challenge"], user, **) }
+  end
+
   def sign_out
     Current.session&.destroy!
     cookies.delete("session_id")

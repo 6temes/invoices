@@ -1,0 +1,9 @@
+<%# Shows the flash inside a login card, where it stays readable. The layout then leaves out
+    its own copy, a toast that removes itself after a few seconds. -%>
+<% content_for :card_flash, "shown" %>
+<% if flash[:alert] %>
+  <div class="flash flash-alert"><%= flash[:alert] %></div>
+<% end %>
+<% if flash[:notice] %>
+  <div class="flash flash-notice"><%= flash[:notice] %></div>
+<% end %>
