@@ -17,7 +17,7 @@ class PasskeysMailer < ApplicationMailer
 
   def recovery(user)
     @user = user
-    @preheader = "Use this link within #{User::PASSKEY_RECOVERY_LINK_LIFETIME.inspect} to add a passkey."
+    @preheader = "Use this link within #{view_context.distance_of_time_in_words 0, User::PASSKEY_RECOVERY_LINK_LIFETIME} to add a passkey."
 
     mail subject: "Add a passkey to your account", to: user.email_address
   end

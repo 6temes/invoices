@@ -1,5 +1,3 @@
-# One issued challenge, as the browser's session cookie holds it between the options request and
-# the form that answers it.
 class Passkey::Challenge < Data.define(:value, :issued_at, :passkey_generation, :session_id)
   # One minute past the timeout the browser is given, so a prompt answered at the last moment still counts.
   LIFETIME = WebAuthn.configuration.credential_options_timeout.to_f.seconds / 1000 + 1.minute

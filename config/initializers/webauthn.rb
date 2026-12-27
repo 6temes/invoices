@@ -3,9 +3,7 @@
 url_options = Rails.application.config.action_mailer.default_url_options
 
 WebAuthn.configure do |config|
-  config.allowed_origins = [
-    "#{url_options.fetch(:protocol, "http")}://#{[ url_options.fetch(:host), url_options[:port] ].compact.join(":")}"
-  ]
+  config.allowed_origins = [ ActionDispatch::Http::URL.full_url_for(url_options) ]
   # Set explicitly: the gem derives the ID from the origin when it verifies a response, but puts
   # no derived value into the request options it builds.
   config.rp_id = url_options.fetch(:host)

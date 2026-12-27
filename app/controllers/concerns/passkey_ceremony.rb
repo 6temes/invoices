@@ -6,6 +6,7 @@ module PasskeyCeremony
   extend ActiveSupport::Concern
 
   FRESH_CHECK_LIFETIME = 5.minutes
+  NOT_SAVED_ALERT = "The passkey was not saved. If this device kept one, adding it again replaces it."
 
   included do
     helper_method :fresh_passkey_check?

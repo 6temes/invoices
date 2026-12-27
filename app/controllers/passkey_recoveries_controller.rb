@@ -24,8 +24,7 @@ class PasskeyRecoveriesController < ApplicationController
       cookies.delete :session_id
       redirect_to new_session_path, notice: "Passkey added. Sign in with it."
     else
-      redirect_to passkey_recovery_path(params[:token]),
-        alert: "The passkey was not saved. If this device kept one, adding it again replaces it."
+      redirect_to passkey_recovery_path(params[:token]), alert: NOT_SAVED_ALERT
     end
   end
 

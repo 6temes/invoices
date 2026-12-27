@@ -14,7 +14,6 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
-  # Keyed on the passkey generation, so a link dies once any passkey is added or removed.
   generates_token_for :passkey_recovery, expires_in: PASSKEY_RECOVERY_LINK_LIFETIME do
     passkey_generation
   end

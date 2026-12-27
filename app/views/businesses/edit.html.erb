@@ -54,4 +54,4 @@
   </table>
 <% end %>
 
-<%= render "passkeys", passkeys: Current.user.passkeys.order(:created_at), fresh: fresh_passkey_check?, last_change: Passkey::Change.latest %>
+<%= render "passkeys", passkeys: Current.user.passkeys.order(:created_at).load, fresh: fresh_passkey_check?, last_change: Passkey::Change.latest %>

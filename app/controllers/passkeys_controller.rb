@@ -7,7 +7,7 @@ class PasskeysController < ApplicationController
     if Current.user.register_passkey(credential: params[:credential], challenge: take_passkey_challenge(:registration), name: params[:name], session: Current.session)
       redirect_to edit_business_path, notice: "Passkey added."
     else
-      redirect_to edit_business_path, alert: "The passkey was not saved. If this device kept one, adding it again replaces it."
+      redirect_to edit_business_path, alert: NOT_SAVED_ALERT
     end
   end
 
