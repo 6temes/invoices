@@ -1,4 +1,7 @@
 class PasskeysMailer < ApplicationMailer
+  # A lost recovery mail locks the owner out; a second one is harmless.
+  self.delivery_job = RepeatableMailDeliveryJob
+
   # Takes the passkey's details, not the record: the mail must still go out when the passkey is
   # removed before the delivery job runs.
   def added(user, name:, at:, through_recovery:)
