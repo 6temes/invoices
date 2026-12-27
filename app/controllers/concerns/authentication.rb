@@ -31,7 +31,7 @@ module Authentication
 
     def request_authentication
       # Only a page can be returned to: the path of a form posted from a signed-out tab answers 404 to a GET.
-      session[:return_to_after_authenticating] = request.path if request.get?
+      session[:return_to_after_authenticating] = request.path if request.get? || request.head?
       # main_app avoids inheriting a mounted engine's default_url_options (e.g. Mission
       # Control Jobs injects server_id: nil), which otherwise breaks new_session_path.
       redirect_to main_app.new_session_path
