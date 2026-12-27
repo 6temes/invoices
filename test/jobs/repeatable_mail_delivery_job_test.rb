@@ -45,11 +45,14 @@ class RepeatableMailDeliveryJobTest < ActionMailer::TestCase
     server.raises(Net::OpenTimeout).then.raises(Net::ReadTimeout).then.raises(Net::OpenTimeout)
       .then.raises(Net::ReadTimeout).then.raises(Net::OpenTimeout).then.returns(true)
 
-    PasskeysMailer.recovery(@user).deliver_later
+    freeze_time do
+      PasskeysMailer.recovery(@user).deliver_later
 
-    assert_raises(Net::OpenTimeout) { perform_enqueued_jobs while enqueued_jobs.any? }
+      assert_raises(Net::OpenTimeout) { perform_enqueued_jobs while enqueued_jobs.any? }
 
-    assert_performed_jobs 5
+      assert_performed_jobs 5
+      assert_includes 6.minutes..8.minutes, performed_jobs.filter_map { it[:at] }.sum { it - Time.current.to_f }
+    end
   end
 
   private

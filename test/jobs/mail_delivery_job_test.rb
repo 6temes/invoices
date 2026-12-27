@@ -18,7 +18,7 @@ class MailDeliveryJobTest < ActionMailer::TestCase
 
   [
     Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, Net::OpenTimeout, Net::SMTPAuthenticationError,
-    Net::SMTPServerBusy, Net::SMTPUnknownError, Socket::ResolutionError
+    Net::SMTPServerBusy, Net::SMTPUnknownError, SmtpDelivery::NotConnectedError, Socket::ResolutionError
   ].each do |error|
     test "#{error} is retried" do
       server.raises(error.new("not sent"))
@@ -30,7 +30,7 @@ class MailDeliveryJobTest < ActionMailer::TestCase
     end
   end
 
-  [ EOFError, Errno::ECONNRESET, Net::ReadTimeout, OpenSSL::SSL::SSLError ].each do |error|
+  SmtpDelivery::LOST_CONNECTION_ERRORS.each do |error|
     test "#{error} fails a client's mail at once, because the server may have accepted it" do
       server.raises(error.new("connection lost"))
       InvoiceMailer.send_reminder(@invoice).deliver_later
@@ -109,7 +109,7 @@ class MailDeliveryJobTest < ActionMailer::TestCase
       assert_raises(Net::OpenTimeout) { perform_enqueued_jobs while enqueued_jobs.any? }
 
       assert_performed_jobs 5
-      assert_operator performed_jobs.filter_map { it[:at] }.sum { it - Time.current.to_f }, :<, 10.minutes
+      assert_includes 6.minutes..8.minutes, performed_jobs.filter_map { it[:at] }.sum { it - Time.current.to_f }
     end
   end
 

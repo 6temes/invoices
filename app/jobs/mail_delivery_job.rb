@@ -5,7 +5,7 @@ class MailDeliveryJob < ActionMailer::MailDeliveryJob
   # password, and SMTPUnknownError because a 4xx reply to DATA raises it.
   UNSENT_ERRORS = [
     Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, Net::OpenTimeout, SocketError,
-    Net::SMTPAuthenticationError, Net::SMTPServerBusy, Net::SMTPUnknownError
+    Net::SMTPAuthenticationError, Net::SMTPServerBusy, Net::SMTPUnknownError, SmtpDelivery::NotConnectedError
   ].freeze
 
   # Five attempts take about six minutes. The last error is raised, not swallowed, so it is
