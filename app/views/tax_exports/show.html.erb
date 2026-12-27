@@ -2,10 +2,10 @@
   <h1>Tax Export</h1>
 </div>
 
-<%= form_with url: tax_export_path, method: :get, class: "form-inline mb-3" do %>
+<%= form_with url: tax_export_path, method: :get, class: "form-inline mb-3", data: { controller: "auto-submit" } do %>
   <div class="form-group">
     <label>Year</label>
-    <%= select_tag :year, options_for_select(@years, @year), onchange: "this.form.requestSubmit()" %>
+    <%= select_tag :year, options_for_select(@years, @year), data: { action: "change->auto-submit#submit" } %>
   </div>
 <% end %>
 
