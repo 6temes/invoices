@@ -1,6 +1,9 @@
-<%# locals: (duplicate: nil) -%>
-<%# What a passkey form says when the browser cannot run the ceremony or the ceremony fails.
-    Each line starts hidden and the passkey controller shows the one that applies. -%>
+<%# locals: (form:, label:, button_class: "btn btn-accent btn-full", duplicate: nil) -%>
+<%# The part of a passkey form the passkey controller drives: the field it fills, the button
+    it shows where the browser can run a ceremony, and what it says when one cannot run or
+    fails. Each message starts hidden and the controller shows the one that applies. -%>
+<%= form.hidden_field :credential, id: nil, data: { passkey_target: "credential" } %>
+<%= form.button label, class: button_class, hidden: true, data: { passkey_target: "button" } %>
 <p class="passkey-message" data-passkey-target="unsupported" hidden>This browser cannot use passkeys. Update it to its newest version.</p>
 <p class="passkey-message" role="alert" data-passkey-target="cancelled" hidden>The passkey prompt was cancelled or timed out, or this device has no passkey for this account. Try again.</p>
 <% if duplicate %>

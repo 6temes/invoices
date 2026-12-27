@@ -3,13 +3,14 @@ require "test_helper"
 class PasskeyTest < ActiveSupport::TestCase
   setup do
     @user = users(:daniel)
+    @session = sessions(:daniel_session)
   end
 
   test "registering stores the credential and voids outstanding links" do
     credential, challenge = passkey_registration_for(@user, backup_eligibility: true, backup_state: true)
 
     passkey = assert_difference -> { @user.reload.passkey_generation } => 1 do
-      @user.register_passkey(credential:, challenge:, name: "Laptop")
+      @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
     end
 
     assert_equal JSON.parse(credential)["id"], passkey.external_id
@@ -28,7 +29,7 @@ class PasskeyTest < ActiveSupport::TestCase
     credential, challenge = passkey_registration_for(@user, user_verified: false)
 
     assert_no_difference "Passkey.count" do
-      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop")
+      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
     end
   end
 
@@ -37,26 +38,36 @@ class PasskeyTest < ActiveSupport::TestCase
     _credential, other_challenge = passkey_registration_for(@user)
 
     assert_no_difference "Passkey.count" do
-      assert_nil @user.register_passkey(credential:, challenge: other_challenge, name: "Laptop")
+      assert_nil @user.register_passkey(credential:, challenge: other_challenge, name: "Laptop", session: @session)
     end
   end
 
   test "registering the same credential twice is rejected the second time" do
     credential, challenge = passkey_registration_for(@user)
-    @user.register_passkey(credential:, challenge:, name: "Laptop")
+    @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
 
     assert_no_difference "Passkey.count" do
-      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop")
+      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
     end
   end
 
   test "a registration challenge issued before a passkey was removed is rejected afterwards" do
     credential, challenge = passkey_registration_for(@user)
-    @user.remove_passkey @user.register_passkey(credential:, challenge:, name: "Laptop"), keep_session: nil
+    @user.remove_passkey @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session), keep_session: nil
 
     assert_no_difference "Passkey.count" do
-      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop")
+      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
     end
+  end
+
+  test "registering with a challenge issued to another session, or to none, is rejected" do
+    credential, challenge = passkey_registration_for(@user)
+
+    assert_no_difference "Passkey.count" do
+      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @user.sessions.create!)
+      assert_nil @user.register_passkey(credential:, challenge: challenge.with(session_id: nil), name: "Laptop", session: @session)
+    end
+    assert_predicate @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session), :persisted?
   end
 
   test "registering with a challenge issued 6 minutes ago is rejected" do
@@ -64,7 +75,7 @@ class PasskeyTest < ActiveSupport::TestCase
 
     travel 6.minutes + 1.second
 
-    assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop")
+    assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
   end
 
   test "registering without a name stores the passkey as Passkey" do
@@ -208,7 +219,7 @@ class PasskeyTest < ActiveSupport::TestCase
     ]
 
     unreadable.each do |text|
-      assert_nil @user.register_passkey(credential: text, challenge:, name: "Laptop"), text.truncate(60)
+      assert_nil @user.register_passkey(credential: text, challenge:, name: "Laptop", session: @session), text.truncate(60)
     end
   end
 

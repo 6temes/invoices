@@ -11,7 +11,7 @@ module PasskeyTestHelper
     WebAuthn::FakeClient.new origin, authenticator: passkey_authenticator
   end
 
-  def passkey_registration_for(user, session: nil, **)
+  def passkey_registration_for(user, session: user.sessions.take, **)
     options = user.passkey_registration_options
 
     [ passkey_registration_answering(options.challenge, **), Passkey::Challenge.for_registration(options, user:, session:) ]
@@ -21,10 +21,10 @@ module PasskeyTestHelper
     client.create(challenge:, user_verified: true, **client_options).to_json
   end
 
-  def register_passkey_for(user, name: "Test key", **)
-    credential, challenge = passkey_registration_for(user, **)
+  def register_passkey_for(user, name: "Test key", session: user.sessions.take!, **)
+    credential, challenge = passkey_registration_for(user, session:, **)
 
-    user.register_passkey(credential:, challenge:, name:)
+    user.register_passkey(credential:, challenge:, name:, session:)
   end
 
   def passkey_assertion_for(user, **)

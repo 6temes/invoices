@@ -43,8 +43,10 @@ class User < ApplicationRecord
     )
   end
 
-  def register_passkey(credential:, challenge:, name:)
-    add_passkey credential:, challenge:, name:, added_via: :settings
+  # The challenge must have been issued to the session that answers it: only a session with a
+  # fresh passkey check is given one.
+  def register_passkey(credential:, challenge:, name:, session:)
+    add_passkey credential:, challenge:, name:, added_via: :settings if challenge&.issued_to?(session)
   end
 
   # The link never signs anyone in: it adds one passkey and ends every session, so whoever

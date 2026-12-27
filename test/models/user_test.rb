@@ -157,7 +157,7 @@ class UserTest < ActiveSupport::TestCase
     credential, challenge = passkey_registration_for(user, user_verified: false)
 
     assert_no_enqueued_emails do
-      user.register_passkey(credential:, challenge:, name: "Laptop")
+      user.register_passkey(credential:, challenge:, name: "Laptop", session: sessions(:daniel_session))
     end
   end
 

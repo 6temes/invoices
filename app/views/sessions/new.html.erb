@@ -4,13 +4,8 @@
 
     <%= render "shared/card_flash" %>
 
-    <%= form_with url: session_path, class: "passkey-form", data: {
-          controller: "passkey", passkey_challenge_url_value: session_challenge_path,
-          action: "submit->passkey#authenticate turbo:submit-end->passkey#clear turbo:morph@document->passkey#detect"
-        } do |form| %>
-      <%= form.hidden_field :credential, id: nil, data: { passkey_target: "credential" } %>
-      <%= form.button "Sign in with passkey", class: "btn btn-accent btn-full", hidden: true, data: { passkey_target: "button" } %>
-      <%= render "passkeys/messages" %>
+    <%= form_with url: session_path, data: passkey_ceremony_data(:authenticate, challenge_url: session_challenge_path) do |form| %>
+      <%= render "passkeys/ceremony", form:, label: "Sign in with passkey" %>
     <% end %>
 
     <p class="login-divider">or</p>
