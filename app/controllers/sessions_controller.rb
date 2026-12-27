@@ -23,8 +23,7 @@ class SessionsController < ApplicationController
   private
     # One message for every failure: a wrong passkey, a removed one and a stale page look the same.
     def sign_in_with_passkey
-      if user = User.authenticate_by_passkey(credential: params[:credential], challenge: take_passkey_challenge(:assertion))
-        start_new_session_for user
+      if User.authenticate_by_passkey(credential: params[:credential], challenge: take_passkey_challenge(:assertion)) { start_new_session_for it }
         record_passkey_check
         redirect_to after_authentication_url
       else

@@ -97,6 +97,32 @@ class PasskeyTest < ActiveSupport::TestCase
     assert_equal 1, passkey.sign_count
   end
 
+  test "what the block writes commits with the use, or not at all" do
+    passkey = register_passkey_for(@user)
+    credential, challenge = passkey_assertion_for(@user)
+
+    assert_no_difference -> { @user.sessions.count } do
+      assert_raises RuntimeError do
+        User.authenticate_by_passkey(credential:, challenge:) do |user|
+          user.sessions.create!
+          raise "the request died"
+        end
+      end
+    end
+    assert_nil passkey.reload.last_used_at
+
+    assert_difference -> { @user.sessions.count }, 1 do
+      assert_equal @user, User.authenticate_by_passkey(credential:, challenge:) { it.sessions.create! }
+    end
+  end
+
+  test "a rejected assertion never runs the block" do
+    register_passkey_for(@user)
+    credential, challenge = passkey_assertion_for(@user, user_verified: false)
+
+    assert_nil User.authenticate_by_passkey(credential:, challenge:) { flunk "ran the block" }
+  end
+
   test "an assertion without user verification returns nothing" do
     passkey = register_passkey_for(@user)
     credential, challenge = passkey_assertion_for(@user, user_verified: false)

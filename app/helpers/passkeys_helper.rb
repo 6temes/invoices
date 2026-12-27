@@ -19,7 +19,7 @@ module PasskeysHelper
 
   def passkey_removal_warning(passkey, last:)
     warning = "Remove the passkey #{passkey.name}? Every other browser will be signed out."
-    warning << " This is your last passkey: after this, the emailed link is the only way in." if last
+    warning << " This is your last passkey: after this, a new one can only be added through the emailed link." if last
     warning
   end
 

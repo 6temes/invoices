@@ -20,7 +20,8 @@ class User < ApplicationRecord
   end
 
   # The passkey is looked up among the passkeys of the user its handle names, never among all
-  # of them: the gem does not tie the handle in a response to an account.
+  # of them: the gem does not tie the handle in a response to an account. A session is started
+  # in the block, which Passkey#accept runs before the use commits.
   def self.authenticate_by_passkey(credential:, challenge:)
     return unless challenge&.live?
 
@@ -28,7 +29,7 @@ class User < ApplicationRecord
     user = find_by(webauthn_id: assertion.user_handle) if assertion&.user_handle
     passkey = Passkey.find_by(user_id: user.id, external_id: assertion.id) if user
 
-    user if passkey&.accept(assertion, challenge)
+    user if passkey&.accept(assertion, challenge) { yield user if block_given? }
   end
 
   def confirmed_by_passkey?(credential:, challenge:)

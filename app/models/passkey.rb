@@ -61,12 +61,16 @@ class Passkey < ApplicationRecord
 
   # A synced passkey never counts its uses, so the sign count cannot stop a replay. Accepting a
   # challenge only when it was issued after the last use does, and the row lock makes two
-  # requests carrying the same assertion take turns.
+  # requests carrying the same assertion take turns. The block runs inside that lock, so what it
+  # writes commits with the use: a removal of this passkey either comes first and refuses the
+  # use, or comes after and finds what the block wrote.
   def accept(assertion, challenge)
     with_lock do
       next false unless challenge.issued_after?(last_used_at) && verified?(assertion, challenge)
 
       update! backed_up: assertion.backed_up?, last_used_at: Time.current, sign_count: assertion.sign_count
+      yield if block_given?
+      true
     end
   end
 

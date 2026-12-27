@@ -204,11 +204,11 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Last change. Added through a recovery link: Phone, December 27, 2026 21:47"
   end
 
-  test "the warning before removing the last passkey says the emailed link becomes the only way in" do
+  test "the warning before removing the last passkey says a new one then needs the emailed link" do
     sign_in_with_passkey @user
 
     get edit_business_path
-    assert_select "button[data-turbo-confirm*='Every other browser will be signed out'][data-turbo-confirm*='last passkey']"
+    assert_select "button[data-turbo-confirm*='Every other browser will be signed out'][data-turbo-confirm*='a new one can only be added through the emailed link']"
 
     add_passkey name: "Phone"
     get edit_business_path
