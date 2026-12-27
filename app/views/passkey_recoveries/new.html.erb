@@ -1,0 +1,25 @@
+<div class="login-page">
+  <div class="login-card">
+    <h1 class="login-title">Add a passkey by email</h1>
+
+    <%= render "shared/card_flash" %>
+
+    <p class="login-intro">
+      Enter the owner's email address. The link in the mail adds one passkey and works for
+      <%= distance_of_time_in_words 0, User::PASSKEY_RECOVERY_LINK_LIFETIME %>. It does not sign you in.
+    </p>
+
+    <%= form_with url: passkey_recoveries_path, class: "login-form" do |form| %>
+      <div class="form-group">
+        <%= form.label :email_address, "Email" %>
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "you@example.com" %>
+      </div>
+
+      <%= form.submit "Email me a link", class: "btn btn-accent btn-full", data: { turbo_submits_with: "Sending…" } %>
+    <% end %>
+
+    <div class="login-footer">
+      <%= link_to "Back to sign in", new_session_path %>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 Add a passkey to your account
 
-A link to add a passkey was requested for this address. It works for 15 minutes, or until a passkey is added or removed.
+A link to add a passkey was requested for this address. It works for <%= distance_of_time_in_words 0, User::PASSKEY_RECOVERY_LINK_LIFETIME %>, or until a passkey is added or removed.
 
 <%= passkey_recovery_url(@user.generate_token_for(:passkey_recovery)) %>
 

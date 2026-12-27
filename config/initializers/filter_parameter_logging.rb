@@ -8,6 +8,6 @@ Rails.application.config.filter_parameters += [
   :credential
 ]
 
-# Redirect locations carry signed payment, credit and password-reset tokens and
-# Stripe Checkout URLs, and Rails logs each location unless it matches here.
-Rails.application.config.filter_redirect += [ %r{/pay/}, %r{/credit/}, %r{/passwords/}, "checkout.stripe.com" ]
+# Redirect locations carry signed payment, credit, password-reset and passkey-recovery
+# tokens and Stripe Checkout URLs, and Rails logs each location unless it matches here.
+Rails.application.config.filter_redirect += [ %r{/pay/}, %r{/credit/}, %r{/passwords/}, %r{/passkey_recoveries/}, "checkout.stripe.com" ]

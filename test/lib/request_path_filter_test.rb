@@ -30,6 +30,12 @@ class RequestPathFilterTest < ActiveSupport::TestCase
     assert_equal "https://api.stripe.com/v1/checkout/sessions/[FILTERED]", RequestPathFilter.filter("https://api.stripe.com/v1/checkout/sessions/cs_live_a1b2")
   end
 
+  test "a passkey recovery token is filtered with and without the challenge segment" do
+    assert_equal "/passkey_recoveries/[FILTERED]", RequestPathFilter.filter("/passkey_recoveries/abc--def")
+    assert_equal "/passkey_recoveries/[FILTERED]/challenge", RequestPathFilter.filter("/passkey_recoveries/abc--def/challenge")
+    assert_equal "/passkey_recoveries/new", RequestPathFilter.filter("/passkey_recoveries/new")
+  end
+
   test "paths without a token are unchanged" do
     %w[ /passwords/new /passwords /passwords/ /invoices/12 /pay /pay/ / ].each do
       assert_equal it, RequestPathFilter.filter(it)

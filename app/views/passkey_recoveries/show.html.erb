@@ -1,0 +1,25 @@
+<div class="login-page">
+  <div class="login-card">
+    <h1 class="login-title">Add a passkey</h1>
+
+    <%= render "shared/card_flash" %>
+
+    <p class="login-intro">
+      Adding a passkey signs every browser out. You then sign in with the new passkey.
+    </p>
+
+    <%= form_with url: passkey_recovery_path(params[:token]), method: :patch, class: "login-form", data: {
+          controller: "passkey", passkey_challenge_url_value: passkey_recovery_challenge_path(params[:token]),
+          action: "submit->passkey#register turbo:submit-end->passkey#clear turbo:morph@document->passkey#detect"
+        } do |form| %>
+      <div class="form-group">
+        <%= form.label :name, "Name for this passkey" %>
+        <%= form.text_field :name, maxlength: Passkey::NAME_LIMIT, autocomplete: "off", placeholder: "Laptop" %>
+      </div>
+
+      <%= form.hidden_field :credential, id: nil, data: { passkey_target: "credential" } %>
+      <%= form.button "Add a passkey", class: "btn btn-accent btn-full", hidden: true, data: { passkey_target: "button" } %>
+      <%= render "passkeys/messages", duplicate: safe_join([ "This device already has a passkey for this account. ", link_to("Sign in with it", new_session_path), "." ]) %>
+    <% end %>
+  </div>
+</div>

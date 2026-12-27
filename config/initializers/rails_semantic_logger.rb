@@ -14,8 +14,8 @@ end
 
 RailsSemanticLogger::ActionController::LogSubscriber.prepend UnpermittedParametersWithoutRequest
 
-# Payment, credit and password-reset links carry their token in the path, which
-# filter_parameters does not reach.
+# Payment, credit, password-reset and passkey-recovery links carry their token in the
+# path, which filter_parameters does not reach.
 module RequestPathWithoutToken
   def process_action(event)
     token = event.payload[:request]&.path_parameters&.dig(:token)

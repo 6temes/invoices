@@ -849,7 +849,16 @@ turbo-frame#address-country-fields[busy] {
   color: var(--color-text-muted);
 }
 
+.login-intro {
+  margin-bottom: 1.25rem;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 .login-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   text-align: center;
   margin-top: 1.25rem;
   font-size: 13px;
