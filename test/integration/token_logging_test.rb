@@ -101,6 +101,14 @@ class TokenLoggingTest < ActionDispatch::IntegrationTest
     assert_logged_without token
   end
 
+  test "request logs leave out a passkey recovery token that is followed by a format" do
+    token = users(:daniel).generate_token_for(:passkey_recovery)
+
+    get "#{passkey_recovery_path(token)}.json"
+
+    assert_logged_without token
+  end
+
   private
 
   def assert_logged_without(token)

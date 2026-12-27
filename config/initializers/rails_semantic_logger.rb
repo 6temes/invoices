@@ -15,7 +15,8 @@ end
 RailsSemanticLogger::ActionController::LogSubscriber.prepend UnpermittedParametersWithoutRequest
 
 # Payment, credit, password-reset and passkey-recovery links carry their token in the
-# path, which filter_parameters does not reach.
+# path, which filter_parameters does not reach. A token holds no dot, so the router reads
+# one after it as the start of a format: the segment is then the token and that format.
 module RequestPathWithoutToken
   def process_action(event)
     token = event.payload[:request]&.path_parameters&.dig(:token)
@@ -23,7 +24,10 @@ module RequestPathWithoutToken
 
     event = event.dup
     location, separator, query = event.payload[:path].partition("?")
-    location = location.split("/").map { CGI.unescapeURIComponent(it) == token ? "[FILTERED]" : it }.join("/")
+    location = location.split("/").map do |segment|
+      decoded = CGI.unescapeURIComponent(segment)
+      decoded == token || decoded.start_with?("#{token}.") ? "[FILTERED]" : segment
+    end.join("/")
     event.payload = event.payload.merge(path: "#{location}#{separator}#{query}")
     super
   end
