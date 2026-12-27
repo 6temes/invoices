@@ -44,6 +44,27 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     assert_current_path new_session_path
   end
 
+  test "Business Settings confirms with a passkey, then adds a second one" do
+    add_passkey_through_recovery_link
+    sign_in
+    visit edit_business_path
+
+    click_on "Confirm with passkey"
+    assert_text "Confirmed. You can add or remove passkeys"
+
+    within "form[action='#{business_passkeys_path}']" do
+      fill_in "Passkey name", with: "Phone"
+      click_on "Add a passkey"
+      assert_text "This device already has a passkey for this account."
+
+      @authenticator.remove_all_credentials
+      click_on "Add a passkey"
+    end
+
+    assert_text "Passkey added."
+    assert_equal %w[ Laptop Phone ], @user.passkeys.order(:name).pluck(:name)
+  end
+
   private
     def add_passkey_through_recovery_link
       visit passkey_recovery_path(@user.generate_token_for(:passkey_recovery))
