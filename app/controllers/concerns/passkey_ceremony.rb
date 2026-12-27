@@ -30,6 +30,12 @@ module PasskeyCeremony
       session[:passkey_check] = { "session_id" => Current.session.id, "at" => Time.current.iso8601 }
     end
 
+    # With the last passkey gone the check has nothing left to stand on: the next passkey
+    # is added through the emailed link, as the warning before the removal says.
+    def forget_passkey_check
+      session.delete :passkey_check
+    end
+
     def fresh_passkey_check?
       mark = session[:passkey_check]
 

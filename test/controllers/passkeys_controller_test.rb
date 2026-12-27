@@ -204,6 +204,41 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Last change. Added through a recovery link: Phone, December 27, 2026 21:47"
   end
 
+  test "the last change shown is the signed-in user's own" do
+    sign_in_with_passkey @user
+    add_passkey name: "Phone"
+    stranger = User.create!(email_address: "stranger@example.com", password: "a long passphrase")
+    stranger.sessions.create!
+    travel 1.minute
+    stranger.remove_passkey register_passkey_for(stranger, name: "Theirs", client: third_device), keep_session: nil
+
+    get edit_business_path
+
+    assert_select "p", text: /\ALast change\. Added: Phone,/
+  end
+
+  test "removing the last passkey ends the fresh check, so the next one needs the emailed link" do
+    sign_in_with_passkey @user
+
+    delete business_passkey_path(@passkey)
+    follow_redirect!
+
+    assert_select "form[action='#{business_passkeys_path}']", count: 0
+    assert_select "form[action='#{passkey_recoveries_path}']"
+    post business_passkey_challenge_path
+    assert_response :forbidden
+  end
+
+  test "removing one of two passkeys keeps the fresh check" do
+    sign_in_with_passkey @user
+    add_passkey name: "Phone"
+
+    delete business_passkey_path(@passkey)
+    follow_redirect!
+
+    assert_select "form[action='#{business_passkeys_path}']"
+  end
+
   test "the warning before removing the last passkey says a new one then needs the emailed link" do
     sign_in_with_passkey @user
 
