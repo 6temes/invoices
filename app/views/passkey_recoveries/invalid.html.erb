@@ -1,0 +1,14 @@
+<div class="login-page">
+  <div class="login-card">
+    <h1 class="login-title">This link is no longer valid</h1>
+
+    <p class="login-intro">
+      A link to add a passkey works for <%= distance_of_time_in_words 0, User::PASSKEY_RECOVERY_LINK_LIFETIME %>,
+      and stops working once any passkey is added or removed.
+    </p>
+
+    <div class="login-footer">
+      <%= link_to "Ask for a new link", new_passkey_recovery_path %>
+    </div>
+  </div>
+</div>

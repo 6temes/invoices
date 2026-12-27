@@ -1,4 +1,6 @@
 class BusinessesController < ApplicationController
+  include PasskeyCeremony
+
   before_action :set_business
 
   def edit

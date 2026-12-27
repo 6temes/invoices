@@ -1,0 +1,8 @@
+A passkey was added to your account
+
+The passkey "<%= @name %>" was added on <%= passkey_mail_time @at %><% if @through_recovery %>, through a recovery link sent to this address<% end %>.
+
+If this was you, there is nothing more to do.
+
+If it was not you, sign in and remove that passkey on Business Settings. Removing it signs every other browser out. Then review the API tokens on the same page.
+<%= edit_business_url %>

@@ -17,13 +17,24 @@ Rails.application.routes.draw do
     end
   end
   mount MissionControl::Jobs::Engine, at: "/jobs"
-  resource :session, only: [ :new, :create, :destroy ]
+  resource :session, only: [ :new, :create, :destroy ] do
+    resource :challenge, only: :create, module: :sessions
+    resource :confirmation, only: :create, module: :sessions
+  end
   resources :passwords, param: :token, only: [ :new, :create, :edit, :update ]
+  resources :passkey_recoveries, param: :token, only: %i[ new create show update ]
+  # A resource nested in the line above would name the segment :passkey_recovery_token, and the
+  # log filters find a link's token by the name :token.
+  scope "passkey_recoveries/:token", module: :passkey_recoveries, as: :passkey_recovery do
+    resource :challenge, only: :create
+  end
 
   match "mcp", to: "mcp#create", via: %i[ post get delete ]
 
   resource :business, only: [ :edit, :update ] do
     resources :api_tokens, only: [ :create, :destroy ]
+    resource :passkey_challenge, only: :create
+    resources :passkeys, only: %i[ create update destroy ]
   end
 
   resources :clients do

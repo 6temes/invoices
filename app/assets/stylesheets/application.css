@@ -220,6 +220,11 @@ h3 { font-size: 16px; }
   line-height: 1.4;
 }
 
+/* The display above would otherwise win over the hidden attribute. */
+.btn[hidden] {
+  display: none;
+}
+
 .btn:hover {
   background: var(--color-bg-muted);
   text-decoration: none;
@@ -827,7 +832,42 @@ turbo-frame#address-country-fields[busy] {
   justify-content: center;
 }
 
+.passkey-rename {
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.passkey-rename .form-group {
+  margin-bottom: 0;
+}
+
+.passkey-message {
+  margin-top: 0.75rem;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.passkey-message[role="alert"] {
+  color: var(--color-danger);
+}
+
+.login-divider {
+  margin: 1.25rem 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.login-intro {
+  margin-bottom: 1.25rem;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 .login-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   text-align: center;
   margin-top: 1.25rem;
   font-size: 13px;

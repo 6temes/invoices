@@ -1,0 +1,13 @@
+<%
+  font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue','Hiragino Sans','Yu Gothic',Meiryo,Arial,sans-serif"
+  heading_style = "margin:0 0 16px 0; font-family:#{font}; font-size:16px; line-height:1.6; font-weight:600; color:#111827;"
+  p_style = "margin:0 0 16px 0; font-family:#{font}; font-size:16px; line-height:1.7; color:#1f2933;"
+-%>
+<p class="t-strong" style="<%= heading_style %>">A passkey was removed from your account</p>
+<p class="t-body" style="<%= p_style %>">
+  The passkey <strong class="t-strong" style="color:#111827;"><%= @name %></strong> was removed on <%= passkey_mail_time @at %>. Every other browser was signed out.
+</p>
+<p class="t-body" style="<%= p_style %>">If this was you, there is nothing more to do.</p>
+<p class="t-body" style="margin:0; font-family:<%= font %>; font-size:16px; line-height:1.7; color:#1f2933;">
+  If it was not you, sign in and check the passkeys on <a href="<%= edit_business_url %>" target="_blank" rel="noopener" style="color:#2563eb;">Business Settings</a>. Remove any you do not know, which signs every other browser out, and review the API tokens on the same page.
+</p>

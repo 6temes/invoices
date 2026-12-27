@@ -75,6 +75,40 @@ class TokenLoggingTest < ActionDispatch::IntegrationTest
     assert_logged_without token
   end
 
+  test "request logs leave out the credential of a passkey sign-in" do
+    user = users(:daniel)
+    register_passkey_for user
+    post session_challenge_path
+    credential = passkey_assertion_answering(response.parsed_body["challenge"], user)
+
+    post session_path, params: { credential: }
+
+    assert_redirected_to root_url
+    assert_logged_without JSON.parse(credential)["id"]
+    assert_includes @logger.events.map { [ it.message, it.payload ] }.to_json, "[FILTERED]"
+  end
+
+  test "request logs leave out a passkey recovery token, including in the redirect back to the link" do
+    token = users(:daniel).generate_token_for(:passkey_recovery)
+
+    get passkey_recovery_path(token)
+    assert_response :success
+    post passkey_recovery_challenge_path(token)
+    assert_response :success
+    patch passkey_recovery_path(token), params: { credential: "{}" }
+
+    assert_redirected_to passkey_recovery_path(token)
+    assert_logged_without token
+  end
+
+  test "request logs leave out a passkey recovery token that is followed by a format" do
+    token = users(:daniel).generate_token_for(:passkey_recovery)
+
+    get "#{passkey_recovery_path(token)}.json"
+
+    assert_logged_without token
+  end
+
   private
 
   def assert_logged_without(token)

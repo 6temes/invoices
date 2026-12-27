@@ -30,6 +30,8 @@ if Rails.env.local?
   User.find_or_create_by!(email_address: "taro@example.com") do |u|
     u.password = "sample password"
     u.password_confirmation = "sample password"
+    # Fixed, so a reseeded database still matches the passkey a developer's authenticator holds.
+    u.webauthn_id = WebAuthn.standard_encoder.encode("sample-user")
   end
 end
 

@@ -30,6 +30,7 @@ A single-tenant Rails app that runs the billing for one freelance consultancy in
 - **Email Delivery** — sends invoices as PDF attachments via Gmail SMTP
 - **Tax Export** — CSV and ZIP (all PDFs) export by calendar year
 - **MCP server** — invoice access for AI agents, PDFs included
+- **Passkey sign-in**: sign in with a passkey (WebAuthn) beside the password, and add one through a one-time emailed link
 - **Bilingual** — invoices render in English or Japanese based on client locale
 
 ## Setup

@@ -2,12 +2,13 @@
   <div class="login-card">
     <h1 class="login-title">Invoices</h1>
 
-    <% if flash[:alert] %>
-      <div class="flash flash-alert"><%= flash[:alert] %></div>
+    <%= render "shared/card_flash" %>
+
+    <%= form_with url: session_path, data: passkey_ceremony_data(:authenticate, challenge_url: session_challenge_path) do |form| %>
+      <%= render "passkeys/ceremony", form:, label: "Sign in with passkey" %>
     <% end %>
-    <% if flash[:notice] %>
-      <div class="flash flash-notice"><%= flash[:notice] %></div>
-    <% end %>
+
+    <p class="login-divider">or</p>
 
     <%= form_with url: session_path, class: "login-form" do |form| %>
       <div class="form-group">
@@ -25,6 +26,7 @@
 
     <div class="login-footer">
       <%= link_to "Forgot password?", new_password_path %>
+      <%= link_to "Email me a link to add a passkey", new_passkey_recovery_path %>
     </div>
   </div>
 </div>
