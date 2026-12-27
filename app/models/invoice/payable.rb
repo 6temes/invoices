@@ -96,6 +96,18 @@ module Invoice::Payable
     InvoiceMailer.send_partial_payment(self, pending.to_h).deliver_later if noticed
   end
 
+  # A transfer is not in the ledger until it completes, so only the last notified amount can
+  # tell whether a newer one has arrived. Credit is in the ledger, and carries no bank details.
+  def partial_payment_current?(pending)
+    return false unless sent?
+
+    if pending.bank_details
+      pending.amount_received == partial_payment_notified_amount
+    else
+      pending.amount_remaining == amount_due
+    end
+  end
+
   def apply_checkout_session(session, payment_intent: nil)
     stored_session_id = nil
     outcome = with_lock do

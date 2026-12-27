@@ -19,7 +19,7 @@ class PasskeyRecoveriesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a request for the owner's address mails the link" do
-    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ @user ] do
+    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ @user, { generation: @user.passkey_generation } ] do
       post passkey_recoveries_path, params: { email_address: " #{@user.email_address.upcase} " }
     end
 
