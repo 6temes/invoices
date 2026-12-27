@@ -93,13 +93,13 @@ class User < ApplicationRecord
     def add_passkey(credential:, challenge:, name:, added_via:)
       return unless challenge&.live?
 
-      attestation = Passkey.verified_attestation(credential, challenge) or return
+      attributes = Passkey.verified_attributes(credential, challenge) or return
 
       passkey = with_lock do
         next unless challenge.passkey_generation == passkey_generation
         next unless yield
 
-        passkeys.create! Passkey.attributes_from(attestation, name:).merge(added_via:)
+        passkeys.create! attributes.merge(added_via:, name: Passkey.name_from(name))
       end
 
       passkey&.tap do
