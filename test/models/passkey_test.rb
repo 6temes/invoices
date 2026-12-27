@@ -70,6 +70,15 @@ class PasskeyTest < ActiveSupport::TestCase
     assert_predicate @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session), :persisted?
   end
 
+  test "registering from a session that was ended meanwhile is rejected" do
+    credential, challenge = passkey_registration_for(@user)
+    Session.where(id: @session.id).delete_all
+
+    assert_no_difference "Passkey.count" do
+      assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
+    end
+  end
+
   test "registering with a challenge issued 6 minutes ago is rejected" do
     credential, challenge = passkey_registration_for(@user)
 

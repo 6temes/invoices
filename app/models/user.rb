@@ -44,9 +44,12 @@ class User < ApplicationRecord
   end
 
   # The challenge must have been issued to the session that answers it: only a session with a
-  # fresh passkey check is given one.
+  # fresh passkey check is given one. That session must still be there when the passkey is
+  # saved, so a sign-out that came while this request waited refuses it.
   def register_passkey(credential:, challenge:, name:, session:)
-    add_passkey credential:, challenge:, name:, added_via: :settings if challenge&.issued_to?(session)
+    return unless challenge&.issued_to?(session)
+
+    add_passkey(credential:, challenge:, name:, added_via: :settings) { sessions.exists? session.id }
   end
 
   # The link never signs anyone in: it adds one passkey and ends every session, so whoever
