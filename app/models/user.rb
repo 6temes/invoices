@@ -79,7 +79,7 @@ class User < ApplicationRecord
       next if passkey_recovery_sent_at&.after?(PASSKEY_RECOVERY_MAIL_INTERVAL.ago)
 
       update_columns passkey_recovery_sent_at: Time.current
-      PasskeysMailer.recovery(self).deliver_later
+      PasskeysMailer.recovery(self, generation: passkey_generation).deliver_later
     end
   end
 

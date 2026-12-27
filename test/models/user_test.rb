@@ -181,7 +181,7 @@ class UserTest < ActiveSupport::TestCase
   test "the recovery mail is queued with the user and no token" do
     user = users(:daniel)
 
-    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ user ] do
+    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ user, { generation: user.reload.passkey_generation } ] do
       user.send_passkey_recovery
     end
   end
@@ -212,7 +212,7 @@ class UserTest < ActiveSupport::TestCase
     travel 1.minute
     register_passkey_for user
 
-    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ user ] do
+    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ user, { generation: user.reload.passkey_generation } ] do
       user.send_passkey_recovery
     end
   end
