@@ -234,6 +234,7 @@ class PasskeyTest < ActiveSupport::TestCase
       "not json",
       "[]",
       parsed.except("response").to_json,
+      parsed.merge("id" => { "nested" => "value" }).to_json,
       parsed.merge("response" => parsed["response"].merge("clientDataJSON" => "*not base64*")).to_json,
       parsed.merge("response" => parsed["response"].merge("authenticatorData" => "AAAA")).to_json,
       parsed.merge("response" => parsed["response"].merge("signature" => "AAAA")).to_json
@@ -251,7 +252,9 @@ class PasskeyTest < ActiveSupport::TestCase
     unreadable = [
       "not json",
       parsed.except("response").to_json,
-      parsed.merge("response" => parsed["response"].merge("attestationObject" => "AAAA")).to_json
+      parsed.merge("response" => parsed["response"].merge("attestationObject" => "AAAA")).to_json,
+      parsed.merge("response" => parsed["response"].merge("transports" => "internal")).to_json,
+      parsed.merge("response" => parsed["response"].merge("transports" => { "nested" => "value" })).to_json
     ]
 
     unreadable.each do |text|

@@ -21,36 +21,42 @@ class Passkey < ApplicationRecord
       WebAuthn::Credential.options_for_get user_verification: "required"
     end
 
+    # The gem hands over the id as the browser sent it and checks it only in verify, which comes
+    # after the passkey is looked up by that id. Decoding it here rejects one that is no string.
     def read_assertion(credential)
-      reading_credential { WebAuthn::Credential.from_get JSON.parse(credential) }
+      reading_credential do
+        WebAuthn::Credential.from_get(JSON.parse(credential)).tap { WebAuthn.standard_encoder.decode it.id }
+      end
     end
 
-    def verified_attestation(credential, challenge)
+    def verified_attributes(credential, challenge)
       reading_credential do
-        WebAuthn::Credential.from_create(JSON.parse(credential)).tap { it.verify challenge.value, user_verification: true }
+        attestation = WebAuthn::Credential.from_create(JSON.parse(credential))
+        attestation.verify challenge.value, user_verification: true
+
+        {
+          aaguid: attestation.response.aaguid,
+          backed_up: attestation.backed_up?,
+          backup_eligible: attestation.backup_eligible?,
+          external_id: attestation.id,
+          public_key: attestation.public_key,
+          sign_count: attestation.sign_count,
+          transports: attestation.response.transports&.join(",")
+        }
       end
     end
 
     # The authenticator has already saved the credential by the time a name arrives, so a
     # registration never fails on it.
-    def attributes_from(attestation, name:)
-      {
-        aaguid: attestation.response.aaguid,
-        backed_up: attestation.backed_up?,
-        backup_eligible: attestation.backup_eligible?,
-        external_id: attestation.id,
-        name: name.to_s.squish.first(NAME_LIMIT).presence || DEFAULT_NAME,
-        public_key: attestation.public_key,
-        sign_count: attestation.sign_count,
-        transports: attestation.response.transports&.join(",")
-      }
+    def name_from(text)
+      text.to_s.squish.first(NAME_LIMIT).presence || DEFAULT_NAME
     end
 
     # Credentials arrive from signed-out strangers, so one that cannot be read or verified is a
     # rejection, not an error report. Malformed bytes surface from the gem and its decoders as
     # many classes besides WebAuthn::Error (IOError, NoMethodError, CBOR::MalformedFormatError),
-    # so the block holds nothing but the parse and the gem's calls. The log line is how a
-    # failing sign-in gets diagnosed.
+    # so the block holds nothing but the parse, the gem's calls and reads of the fields the gem
+    # passes on unchecked. The log line is how a failing sign-in gets diagnosed.
     def reading_credential
       yield
     rescue StandardError => error
