@@ -832,6 +832,15 @@ turbo-frame#address-country-fields[busy] {
   justify-content: center;
 }
 
+.passkey-rename {
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.passkey-rename .form-group {
+  margin-bottom: 0;
+}
+
 .passkey-message {
   margin-top: 0.75rem;
   font-size: 13px;

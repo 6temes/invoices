@@ -46,8 +46,10 @@
       <% passkeys.each do |passkey| %>
         <tr id="<%= dom_id passkey %>">
           <td>
-            <%= form_with model: passkey, url: business_passkey_path(passkey), class: "form-inline" do |form| %>
-              <%= form.text_field :name, id: dom_id(passkey, :name), maxlength: Passkey::NAME_LIMIT, required: true, autocomplete: "off", aria: { label: "Passkey name" } %>
+            <%= form_with model: passkey, url: business_passkey_path(passkey), class: "form-inline passkey-rename" do |form| %>
+              <div class="form-group">
+                <%= form.text_field :name, id: dom_id(passkey, :name), maxlength: Passkey::NAME_LIMIT, required: true, autocomplete: "off", aria: { label: "Passkey name" } %>
+              </div>
               <%= form.submit "Rename", class: "btn btn-sm", data: { turbo_submits_with: "Renaming…" } %>
             <% end %>
           </td>
