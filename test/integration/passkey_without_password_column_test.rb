@@ -2,8 +2,8 @@ require "test_helper"
 
 # Removing passwords later drops users.password_digest while this code may still be running: the
 # new container migrates before the old one stops, and a revert would start this code on the
-# migrated database. The passkey paths therefore never run a validated save of the user, and
-# after finding the user they read nothing from the row but its id.
+# migrated database. The passkey paths therefore never run a validated save of the user and
+# never read its password digest.
 class PasskeyWithoutPasswordColumnTest < ActionDispatch::IntegrationTest
   include ActionMailer::TestHelper
 
