@@ -52,8 +52,9 @@ class PasskeyTest < ActiveSupport::TestCase
   end
 
   test "a registration challenge issued before a passkey was removed is rejected afterwards" do
-    credential, challenge = passkey_registration_for(@user)
-    @user.remove_passkey @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session), keep_session: nil
+    passkey = register_passkey_for(@user, session: @session)
+    credential, challenge = passkey_registration_for(@user.reload, session: @session)
+    @user.remove_passkey passkey, keep_session: @session
 
     assert_no_difference "Passkey.count" do
       assert_nil @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)

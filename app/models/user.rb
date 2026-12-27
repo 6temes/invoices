@@ -101,7 +101,7 @@ class User < ApplicationRecord
 
       passkey = with_lock do
         next unless challenge.passkey_generation == passkey_generation
-        next if block_given? && !yield
+        next unless yield
 
         passkeys.create! Passkey.attributes_from(attestation, name:).merge(added_via:)
       end
