@@ -171,6 +171,18 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "a passkey another request already removed is not removed again" do
+    user = users(:daniel)
+    passkey = register_passkey_for(user, name: "Laptop")
+    Passkey.find(passkey.id).then { user.remove_passkey it, keep_session: nil }
+
+    assert_no_enqueued_emails do
+      assert_no_changes -> { [ user.reload.passkey_generation, PaperTrail::Version.count ] } do
+        assert_raises(ActiveRecord::RecordNotFound) { user.remove_passkey passkey, keep_session: nil }
+      end
+    end
+  end
+
   test "the recovery mail is queued with the user and no token" do
     user = users(:daniel)
 

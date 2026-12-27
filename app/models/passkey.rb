@@ -13,8 +13,8 @@ class Passkey < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: NAME_LIMIT }
 
-  after_create :void_outstanding_ceremonies
-  after_destroy :void_outstanding_ceremonies
+  after_create -> { user.void_passkey_ceremonies }
+  after_destroy -> { user.void_passkey_ceremonies }
 
   class << self
     def assertion_options
@@ -83,11 +83,5 @@ class Passkey < ApplicationRecord
       self.class.reading_credential do
         assertion.verify challenge.value, public_key:, sign_count:, user_verification: true
       end
-    end
-
-    # Every add and removal voids the recovery links and registration challenges already issued,
-    # and lets the next recovery mail go out at once.
-    def void_outstanding_ceremonies
-      User.where(id: user_id).update_all "passkey_generation = passkey_generation + 1, passkey_recovery_sent_at = NULL"
     end
 end

@@ -31,7 +31,7 @@ class User < ApplicationRecord
     user if passkey&.accept(assertion, challenge) { yield user if block_given? }
   end
 
-  def confirmed_by_passkey?(credential:, challenge:)
+  def confirm_with_passkey(credential:, challenge:)
     self.class.authenticate_by_passkey(credential:, challenge:)&.id == id
   end
 
@@ -59,8 +59,10 @@ class User < ApplicationRecord
     end
   end
 
+  # The lock reloads the passkey, so a second request for one already removed raises instead
+  # of recording and announcing the removal again.
   def remove_passkey(passkey, keep_session:)
-    transaction do
+    passkey.with_lock do
       passkey.destroy!
       sessions.where.not(id: keep_session).destroy_all
     end
@@ -78,6 +80,12 @@ class User < ApplicationRecord
     end
 
     PasskeysMailer.recovery(self).deliver_later if due
+  end
+
+  # Voids the recovery links and registration challenges already issued, and lets the next
+  # recovery mail go out at once.
+  def void_passkey_ceremonies
+    self.class.where(id:).update_all "passkey_generation = passkey_generation + 1, passkey_recovery_sent_at = NULL"
   end
 
   private

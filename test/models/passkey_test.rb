@@ -42,7 +42,7 @@ class PasskeyTest < ActiveSupport::TestCase
     end
   end
 
-  test "registering the same credential twice is rejected the second time" do
+  test "a registration replayed with its own challenge is rejected" do
     credential, challenge = passkey_registration_for(@user)
     @user.register_passkey(credential:, challenge:, name: "Laptop", session: @session)
 
@@ -254,12 +254,12 @@ class PasskeyTest < ActiveSupport::TestCase
     other = User.create!(email_address: "other@example.com", password: "another password")
     credential, challenge = passkey_assertion_for(@user)
 
-    assert_not other.confirmed_by_passkey?(credential:, challenge:)
+    assert_not other.confirm_with_passkey(credential:, challenge:)
 
     travel 1.second
     credential, challenge = passkey_assertion_for(@user)
 
-    assert @user.confirmed_by_passkey?(credential:, challenge:)
+    assert @user.confirm_with_passkey(credential:, challenge:)
   end
 
   test "adding and removing a passkey each leave an audit record without key material" do
