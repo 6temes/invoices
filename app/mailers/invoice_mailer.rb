@@ -1,5 +1,7 @@
 class InvoiceMailer < ApplicationMailer
-  # A delayed or retried delivery can run after the client has paid, in full or in part.
+  # A delayed or retried delivery can run after the client has paid, in full or in part, or
+  # after their credit has changed.
+  before_deliver -> { throw :abort unless @client.credit_notified_amount == @amount }, if: -> { action_name == "send_credit_notice" }
   before_deliver -> { throw :abort unless @invoice.can_send_reminder? }, if: -> { action_name == "send_reminder" }
   before_deliver -> { throw :abort unless @invoice.partial_payment_current?(@pending_payment) }, if: -> { action_name == "send_partial_payment" }
 

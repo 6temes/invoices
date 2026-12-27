@@ -90,6 +90,16 @@ class MailDeliveryJobTest < ActionMailer::TestCase
     assert_includes only_delivered_text, "30,000"
   end
 
+  test "a spare credit notice waiting for its retry gives way to the notice of a later amount" do
+    server.raises(Net::OpenTimeout)
+    notify_credit 20_000
+    perform_enqueued_jobs
+    notify_credit 30_000
+    assert_enqueued_jobs 2
+
+    assert_includes only_delivered_text, "30,000"
+  end
+
   test "the last attempt raises, within minutes of the first" do
     server.raises(Net::OpenTimeout)
 
@@ -116,6 +126,11 @@ class MailDeliveryJobTest < ActionMailer::TestCase
     def draw(amount)
       @invoice.update_columns paid_amount: @invoice.paid_amount + amount
       InvoiceMailer.send_partial_payment(@invoice, { amount_received: amount, amount_remaining: @invoice.amount_due }).deliver_later
+    end
+
+    def notify_credit(amount)
+      @invoice.client.update_columns credit_notified_amount: amount
+      InvoiceMailer.send_credit_notice(@invoice.client, amount).deliver_later
     end
 
     def only_delivered_text
