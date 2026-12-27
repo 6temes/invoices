@@ -60,9 +60,11 @@ class User < ApplicationRecord
   end
 
   # The lock reloads the passkey, so a second request for one already removed raises instead
-  # of recording and announcing the removal again.
+  # of recording and announcing the removal again. It reloads the session to keep as well: a
+  # removal or a redeemed link that ended that session while this request waited refuses it.
   def remove_passkey(passkey, keep_session:)
     passkey.with_lock do
+      keep_session&.lock!
       passkey.destroy!
       sessions.where.not(id: keep_session).destroy_all
     end
@@ -72,14 +74,14 @@ class User < ApplicationRecord
 
   # One mail per interval whoever asks, because the request is open to strangers. A link sent
   # inside the interval is still good, and adding or removing a passkey restarts the interval.
+  # The mail is queued inside the lock, so one that cannot be queued leaves the interval unused.
   def send_passkey_recovery
-    due = with_lock do
-      next false if passkey_recovery_sent_at&.after?(PASSKEY_RECOVERY_MAIL_INTERVAL.ago)
+    with_lock do
+      next if passkey_recovery_sent_at&.after?(PASSKEY_RECOVERY_MAIL_INTERVAL.ago)
 
       update_columns passkey_recovery_sent_at: Time.current
+      PasskeysMailer.recovery(self).deliver_later
     end
-
-    PasskeysMailer.recovery(self).deliver_later if due
   end
 
   # Voids the recovery links and registration challenges already issued, and lets the next

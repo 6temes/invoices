@@ -183,6 +183,19 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "a removal whose session was ended meanwhile removes nothing" do
+    user = users(:daniel)
+    passkey = register_passkey_for(user, name: "Laptop")
+    session = user.sessions.create!
+    Session.where(id: session.id).delete_all
+
+    assert_no_enqueued_emails do
+      assert_no_difference -> { user.passkeys.count } do
+        assert_raises(ActiveRecord::RecordNotFound) { user.remove_passkey passkey, keep_session: session }
+      end
+    end
+  end
+
   test "the recovery mail is queued with the user and no token" do
     user = users(:daniel)
 
@@ -199,6 +212,15 @@ class UserTest < ActiveSupport::TestCase
     assert_no_enqueued_emails { user.send_passkey_recovery }
 
     travel 2.seconds
+    assert_enqueued_emails(1) { user.send_passkey_recovery }
+  end
+
+  test "a recovery mail that could not be queued does not use up the 5 minutes" do
+    user = users(:daniel)
+    ActiveJob::Base.queue_adapter.stubs(:enqueue).raises(SolidQueue::Job::EnqueueError)
+    assert_raises(SolidQueue::Job::EnqueueError) { user.send_passkey_recovery }
+    ActiveJob::Base.queue_adapter.unstub(:enqueue)
+
     assert_enqueued_emails(1) { user.send_passkey_recovery }
   end
 
