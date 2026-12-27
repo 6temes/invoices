@@ -13,6 +13,12 @@ class SmtpDeliveryTest < ActiveSupport::TestCase
     assert_raises(Net::SMTPServerBusy) { deliver_to_server message: "451 try again later" }
   end
 
+  test "a refusal is still raised when the server hangs up after it" do
+    error = assert_raises(Net::SMTPServerBusy) { deliver_to_server message: "421 try again later", quit: nil }
+
+    assert_match "421", error.message
+  end
+
   private
     # Delivers one mail as the app's :smtp method and returns how many messages arrived.
     def deliver_to_server(message: "250 accepted", quit: "221 bye")
