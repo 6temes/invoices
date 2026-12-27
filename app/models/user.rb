@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   PASSWORD_MINIMUM_LENGTH = 12
+  PASSKEY_RECOVERY_MAIL_INTERVAL = 5.minutes
 
   has_secure_password
   has_many :sessions, dependent: :destroy
@@ -60,6 +61,20 @@ class User < ApplicationRecord
       passkey.destroy!
       sessions.where.not(id: keep_session).destroy_all
     end
+
+    PasskeysMailer.removed(self, name: passkey.name, at: Time.current).deliver_later
+  end
+
+  # One mail per interval whoever asks, because the request is open to strangers. A link sent
+  # inside the interval is still good, and adding or removing a passkey restarts the interval.
+  def send_passkey_recovery
+    due = with_lock do
+      next false if passkey_recovery_sent_at&.after?(PASSKEY_RECOVERY_MAIL_INTERVAL.ago)
+
+      update_columns passkey_recovery_sent_at: Time.current
+    end
+
+    PasskeysMailer.recovery(self).deliver_later if due
   end
 
   private
@@ -68,11 +83,15 @@ class User < ApplicationRecord
 
       attestation = Passkey.verified_attestation(credential, challenge) or return
 
-      with_lock do
+      passkey = with_lock do
         next unless challenge.passkey_generation == passkey_generation
         next if block_given? && !yield
 
         passkeys.create! Passkey.attributes_from(attestation, name:).merge(added_via:)
+      end
+
+      passkey&.tap do
+        PasskeysMailer.added(self, name: it.name, at: it.created_at, through_recovery: it.recovery?).deliver_later
       end
     end
 end

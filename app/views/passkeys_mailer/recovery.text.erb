@@ -1,0 +1,9 @@
+Add a passkey to your account
+
+A link to add a passkey was requested for this address. It works for 15 minutes, or until a passkey is added or removed.
+
+<%= passkey_recovery_url(@user.generate_token_for(:passkey_recovery)) %>
+
+The link does not sign you in. Adding the passkey signs every browser out, and you then sign in with the new passkey.
+
+If you did not ask for this, ignore this mail. Nothing changes unless the link is used.

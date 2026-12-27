@@ -1,0 +1,33 @@
+<%
+  font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue','Hiragino Sans','Yu Gothic',Meiryo,Arial,sans-serif"
+  heading_style = "margin:0 0 16px 0; font-family:#{font}; font-size:16px; line-height:1.6; font-weight:600; color:#111827;"
+  p_style = "margin:0 0 16px 0; font-family:#{font}; font-size:16px; line-height:1.7; color:#1f2933;"
+  recovery_url = passkey_recovery_url(@user.generate_token_for(:passkey_recovery))
+-%>
+<p class="t-strong" style="<%= heading_style %>">Add a passkey to your account</p>
+<p class="t-body" style="<%= p_style %>">
+  A link to add a passkey was requested for this address. It works for 15 minutes, or until a passkey is added or removed.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+  <tr>
+    <td align="center">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+        <tr>
+          <td align="center" bgcolor="#2563eb" style="border-radius:6px; padding:14px 32px; mso-padding-alt:14px 32px;">
+            <a href="<%= recovery_url %>" target="_blank" rel="noopener" style="display:inline-block; font-family:<%= font %>; font-size:16px; font-weight:700; line-height:1; color:#ffffff; text-decoration:none;">
+              Add a passkey
+            </a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<p class="t-body" style="<%= p_style %>">
+  The link does not sign you in. Adding the passkey signs every browser out, and you then sign in with the new passkey.
+</p>
+<p class="t-body" style="margin:0; font-family:<%= font %>; font-size:16px; line-height:1.7; color:#1f2933;">
+  If you did not ask for this, ignore this mail. Nothing changes unless the link is used.
+</p>

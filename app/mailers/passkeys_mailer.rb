@@ -1,0 +1,24 @@
+class PasskeysMailer < ApplicationMailer
+  # Takes the passkey's details, not the record: the mail must still go out when the passkey is
+  # removed before the delivery job runs.
+  def added(user, name:, at:, through_recovery:)
+    @name, @at, @through_recovery = name, at, through_recovery
+    @preheader = "A passkey named #{name} was added to your account."
+
+    mail subject: "A passkey was added to your account", to: user.email_address
+  end
+
+  def removed(user, name:, at:)
+    @name, @at = name, at
+    @preheader = "The passkey named #{name} was removed from your account."
+
+    mail subject: "A passkey was removed from your account", to: user.email_address
+  end
+
+  def recovery(user)
+    @user = user
+    @preheader = "Use this link within 15 minutes to add a passkey."
+
+    mail subject: "Add a passkey to your account", to: user.email_address
+  end
+end

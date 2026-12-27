@@ -5,6 +5,10 @@ module MailerHelper
     "¥#{number_with_delimiter(amount)}"
   end
 
+  def passkey_mail_time(time)
+    "#{l time, format: :long} #{time.zone}"
+  end
+
   def business_bank_rows(business)
     {
       "invoice.bank_name" => business.bank_name,

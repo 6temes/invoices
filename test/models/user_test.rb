@@ -1,6 +1,8 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
+  include ActionMailer::TestHelper
+
   test "downcases and strips email_address" do
     user = User.new(email_address: " DOWNCASED@EXAMPLE.COM ")
     assert_equal("downcased@example.com", user.email_address)
@@ -128,5 +130,74 @@ class UserTest < ActiveSupport::TestCase
     assert_not Passkey.exists?(passkey.id)
     assert Session.exists?(kept.id)
     assert_not Session.exists?(other.id)
+  end
+
+  test "adding a passkey emails the owner" do
+    user = users(:daniel)
+
+    freeze_time
+    assert_enqueued_email_with PasskeysMailer, :added, args: [ user, { name: "Laptop", at: Time.current, through_recovery: false } ] do
+      register_passkey_for user, name: "Laptop"
+    end
+  end
+
+  test "adding a passkey through a recovery link says so in the mail to the owner" do
+    user = users(:daniel)
+    token = user.generate_token_for(:passkey_recovery)
+    credential, challenge = passkey_registration_for(user)
+
+    freeze_time
+    assert_enqueued_email_with PasskeysMailer, :added, args: [ user, { name: "Phone", at: Time.current, through_recovery: true } ] do
+      user.redeem_passkey_recovery(token, credential:, challenge:, name: "Phone")
+    end
+  end
+
+  test "a rejected registration emails nobody" do
+    user = users(:daniel)
+    credential, challenge = passkey_registration_for(user, user_verified: false)
+
+    assert_no_enqueued_emails do
+      user.register_passkey(credential:, challenge:, name: "Laptop")
+    end
+  end
+
+  test "removing a passkey emails the owner its name" do
+    user = users(:daniel)
+    passkey = register_passkey_for(user, name: "Laptop")
+
+    freeze_time
+    assert_enqueued_email_with PasskeysMailer, :removed, args: [ user, { name: "Laptop", at: Time.current } ] do
+      user.remove_passkey passkey, keep_session: nil
+    end
+  end
+
+  test "the recovery mail is queued with the user and no token" do
+    user = users(:daniel)
+
+    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ user ] do
+      user.send_passkey_recovery
+    end
+  end
+
+  test "a second recovery mail goes out only after 5 minutes" do
+    user = users(:daniel)
+    user.send_passkey_recovery
+
+    travel 5.minutes - 1.second
+    assert_no_enqueued_emails { user.send_passkey_recovery }
+
+    travel 2.seconds
+    assert_enqueued_emails(1) { user.send_passkey_recovery }
+  end
+
+  test "a recovery mail goes out at once after a passkey was added" do
+    user = users(:daniel)
+    user.send_passkey_recovery
+    travel 1.minute
+    register_passkey_for user
+
+    assert_enqueued_email_with PasskeysMailer, :recovery, args: [ user ] do
+      user.send_passkey_recovery
+    end
   end
 end
