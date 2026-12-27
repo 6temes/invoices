@@ -37,7 +37,7 @@ class RequestPathFilterTest < ActiveSupport::TestCase
   end
 
   test "paths without a token are unchanged" do
-    %w[ /passwords/new /passwords /passwords/ /invoices/12 /pay /pay/ / ].each do
+    %w[ /passkey_recoveries/new /passkey_recoveries /passkey_recoveries/ /invoices/12 /pay /pay/ / ].each do
       assert_equal it, RequestPathFilter.filter(it)
     end
   end

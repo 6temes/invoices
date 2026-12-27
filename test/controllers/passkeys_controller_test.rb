@@ -9,9 +9,9 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     @user.reload
   end
 
-  test "signed in with the password and no passkey, the section offers only the emailed link" do
+  test "signed in with no passkey left, the section offers only the emailed link" do
     @passkey.destroy!
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+    sign_in_as @user
 
     get edit_business_path
 

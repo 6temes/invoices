@@ -8,20 +8,6 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "create with valid credentials" do
-    post session_path, params: { email_address: @user.email_address, password: "password" }
-
-    assert_redirected_to root_path
-    assert cookies[:session_id]
-  end
-
-  test "create with invalid credentials" do
-    post session_path, params: { email_address: @user.email_address, password: "wrong" }
-
-    assert_redirected_to new_session_path
-    assert_nil cookies[:session_id]
-  end
-
   test "destroy" do
     sign_in_as(User.take)
 
@@ -104,27 +90,61 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  test "a failed password shows its alert once" do
-    post session_path, params: { email_address: @user.email_address, password: "wrong" }
-    follow_redirect!
+  test "the passkey form posted with an empty credential is the same neutral failure" do
+    assert_no_difference "Session.count" do
+      post session_path, params: { credential: "" }
+    end
 
-    assert_select ".flash-alert", count: 1, text: "Try another email address or password."
+    assert_redirected_to new_session_path
+    assert_match(/pick another passkey/, flash[:alert])
+  end
+
+  test "an empty credential after a challenge was issued is the same neutral failure" do
+    post session_challenge_path
+
+    assert_no_difference "Session.count" do
+      post session_path, params: { credential: "" }
+    end
+
+    assert_redirected_to new_session_path
+    assert_match(/pick another passkey/, flash[:alert])
+  end
+
+  test "an email address and a password sign nobody in" do
+    assert_no_difference "Session.count" do
+      post session_path, params: { email_address: @user.email_address, password: "password" }
+    end
+
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id]
+    assert_match(/pick another passkey/, flash[:alert])
+  end
+
+  test "the sign-in page offers no password form and no password reset" do
+    get new_session_path
+
+    assert_select "form", count: 1
+    assert_select "input[type=password]", count: 0
+    assert_select "input[name=email_address]", count: 0
+    assert_select "a", text: "Forgot password?", count: 0
+    assert_select "a[href=?]", new_passkey_recovery_path
+  end
+
+  test "the password reset pages are gone" do
+    %w[ /passwords/new /passwords/abc--def/edit ].each do
+      get it
+
+      assert_response :not_found
+    end
   end
 
   test "signing in after a signed-out form post lands on the root page" do
+    register_passkey_for @user
     post business_api_tokens_path, params: { api_token: { name: "Agent" } }
     assert_redirected_to new_session_path
 
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+    sign_in_with_passkey @user
 
     assert_redirected_to root_url
-  end
-
-  test "signing in after a signed-out page request lands on that page" do
-    get clients_path
-
-    post session_path, params: { email_address: @user.email_address, password: "password" }
-
-    assert_redirected_to clients_path
   end
 end
