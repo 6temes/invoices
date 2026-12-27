@@ -1,0 +1,89 @@
+class Passkey < ApplicationRecord
+  NAME_LIMIT = 50
+  DEFAULT_NAME = "Passkey"
+
+  belongs_to :user
+
+  has_paper_trail on: %i[ create destroy ],
+    skip: %i[ aaguid backed_up backup_eligible created_at external_id last_used_at public_key sign_count transports updated_at ]
+
+  enum :added_via, %w[ settings recovery ].index_by(&:itself)
+
+  normalizes :name, with: -> { it.squish }
+
+  validates :name, presence: true, length: { maximum: NAME_LIMIT }
+
+  after_create :void_outstanding_ceremonies
+  after_destroy :void_outstanding_ceremonies
+
+  class << self
+    def assertion_options
+      WebAuthn::Credential.options_for_get user_verification: "required"
+    end
+
+    def read_assertion(credential)
+      reading_credential { WebAuthn::Credential.from_get JSON.parse(credential) }
+    end
+
+    def verified_attestation(credential, challenge)
+      reading_credential do
+        WebAuthn::Credential.from_create(JSON.parse(credential)).tap { it.verify challenge.value, user_verification: true }
+      end
+    end
+
+    # The authenticator has already saved the credential by the time a name arrives, so a
+    # registration never fails on it.
+    def attributes_from(attestation, name:)
+      {
+        aaguid: attestation.response.aaguid,
+        backed_up: attestation.backed_up?,
+        backup_eligible: attestation.backup_eligible?,
+        external_id: attestation.id,
+        name: name.to_s.squish.first(NAME_LIMIT).presence || DEFAULT_NAME,
+        public_key: attestation.public_key,
+        sign_count: attestation.sign_count,
+        transports: attestation.response.transports&.join(",")
+      }
+    end
+
+    # Credentials arrive from signed-out strangers, so one that cannot be read or verified is a
+    # rejection, not an error report. Malformed bytes surface from the gem and its decoders as
+    # many classes besides WebAuthn::Error (IOError, NoMethodError, CBOR::MalformedFormatError),
+    # so the block holds nothing but the parse and the gem's calls. The log line is how a
+    # failing sign-in gets diagnosed.
+    def reading_credential
+      yield
+    rescue StandardError => error
+      logger.info "Passkey credential rejected: #{error.class}"
+      nil
+    end
+  end
+
+  # A synced passkey never counts its uses, so the sign count cannot stop a replay. Accepting a
+  # challenge only when it was issued after the last use does, and the row lock makes two
+  # requests carrying the same assertion take turns.
+  def accept(assertion, challenge)
+    with_lock do
+      next false unless challenge.issued_after?(last_used_at) && verified?(assertion, challenge)
+
+      update! backed_up: assertion.backed_up?, last_used_at: Time.current, sign_count: assertion.sign_count
+    end
+  end
+
+  def synced?
+    backed_up?
+  end
+
+  private
+    def verified?(assertion, challenge)
+      self.class.reading_credential do
+        assertion.verify challenge.value, public_key:, sign_count:, user_verification: true
+      end
+    end
+
+    # Every add and removal voids the recovery links and registration challenges already issued,
+    # and lets the next recovery mail go out at once.
+    def void_outstanding_ceremonies
+      User.where(id: user_id).update_all "passkey_generation = passkey_generation + 1, passkey_recovery_sent_at = NULL"
+    end
+end

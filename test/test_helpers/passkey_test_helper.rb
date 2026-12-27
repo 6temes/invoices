@@ -1,0 +1,38 @@
+require "webauthn/fake_client"
+
+# A fixture cannot hold a working passkey: the private key lives in the fake authenticator. Tests
+# register one through the model instead and keep the authenticator for later assertions.
+module PasskeyTestHelper
+  def passkey_authenticator
+    @_passkey_authenticator ||= WebAuthn::FakeAuthenticator.new
+  end
+
+  def passkey_client(origin = WebAuthn.configuration.allowed_origins.first)
+    WebAuthn::FakeClient.new origin, authenticator: passkey_authenticator
+  end
+
+  def passkey_registration_for(user, session: nil, client: passkey_client, **client_options)
+    options = user.passkey_registration_options
+    credential = client.create(challenge: options.challenge, user_verified: true, **client_options)
+
+    [ credential.to_json, Passkey::Challenge.for_registration(options, user:, session:) ]
+  end
+
+  def register_passkey_for(user, name: "Test key", **)
+    credential, challenge = passkey_registration_for(user, **)
+
+    user.register_passkey(credential:, challenge:, name:)
+  end
+
+  def passkey_assertion_for(user, client: passkey_client, user_handle: user.webauthn_id, **client_options)
+    options = Passkey.assertion_options
+    user_handle &&= WebAuthn.standard_encoder.decode(user_handle)
+    credential = client.get(challenge: options.challenge, user_verified: true, user_handle:, **client_options)
+
+    [ credential.to_json, Passkey::Challenge.for_assertion(options) ]
+  end
+end
+
+ActiveSupport.on_load(:active_support_test_case) do
+  include PasskeyTestHelper
+end

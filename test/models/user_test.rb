@@ -23,4 +23,110 @@ class UserTest < ActiveSupport::TestCase
 
     assert user.valid?
   end
+
+  test "a new user gets a random handle for passkeys" do
+    user = User.create!(email_address: "new@example.com", password: "a long password")
+
+    assert_equal 64, WebAuthn.standard_encoder.decode(user.webauthn_id).bytesize
+    assert_not_equal users(:daniel).webauthn_id, user.webauthn_id
+  end
+
+  test "a passkey recovery token is good for 15 minutes" do
+    user = users(:daniel)
+    token = user.generate_token_for(:passkey_recovery)
+
+    travel 14.minutes + 59.seconds
+    assert_equal user, User.find_by_token_for(:passkey_recovery, token)
+
+    travel 2.seconds
+    assert_nil User.find_by_token_for(:passkey_recovery, token)
+  end
+
+  test "a passkey recovery token dies when a passkey is added" do
+    user = users(:daniel)
+    token = user.generate_token_for(:passkey_recovery)
+
+    register_passkey_for user
+
+    assert_nil User.find_by_token_for(:passkey_recovery, token)
+  end
+
+  test "a passkey recovery token dies when a passkey is removed" do
+    user = users(:daniel)
+    passkey = register_passkey_for(user)
+    token = user.reload.generate_token_for(:passkey_recovery)
+
+    user.remove_passkey passkey, keep_session: nil
+
+    assert_nil User.find_by_token_for(:passkey_recovery, token)
+  end
+
+  test "redeeming a recovery token adds a passkey and ends every session" do
+    user = users(:daniel)
+    user.sessions.create!
+    token = user.generate_token_for(:passkey_recovery)
+    credential, challenge = passkey_registration_for(user)
+
+    passkey = assert_difference -> { user.passkeys.count } => 1 do
+      user.redeem_passkey_recovery(token, credential:, challenge:, name: "Phone")
+    end
+
+    assert_not user.sessions.exists?
+    assert_predicate passkey, :recovery?
+    assert_equal "Phone", passkey.name
+  end
+
+  test "of two recovery tokens issued together, redeeming one voids the other" do
+    user = users(:daniel)
+    first, second = 2.times.map { user.generate_token_for(:passkey_recovery) }
+    credential, challenge = passkey_registration_for(user)
+    user.redeem_passkey_recovery(first, credential:, challenge:, name: "Phone")
+
+    credential, challenge = passkey_registration_for(user.reload)
+
+    assert_no_difference "Passkey.count" do
+      assert_nil user.redeem_passkey_recovery(second, credential:, challenge:, name: "Tablet")
+    end
+  end
+
+  test "a recovery token that expired during the ceremony adds nothing" do
+    user = users(:daniel)
+    session = user.sessions.create!
+    token = user.generate_token_for(:passkey_recovery)
+
+    travel 12.minutes
+    credential, challenge = passkey_registration_for(user)
+    travel 4.minutes
+
+    assert_no_difference "Passkey.count" do
+      assert_nil user.redeem_passkey_recovery(token, credential:, challenge:, name: "Phone")
+    end
+    assert Session.exists?(session.id)
+  end
+
+  test "a rejected ceremony leaves the recovery token and the sessions alone" do
+    user = users(:daniel)
+    session = user.sessions.create!
+    token = user.generate_token_for(:passkey_recovery)
+    credential, challenge = passkey_registration_for(user, user_verified: false)
+
+    assert_nil user.redeem_passkey_recovery(token, credential:, challenge:, name: "Phone")
+
+    assert_equal user, User.find_by_token_for(:passkey_recovery, token)
+    assert Session.exists?(session.id)
+  end
+
+  test "removing a passkey ends every session except the one kept" do
+    user = users(:daniel)
+    passkey = register_passkey_for(user)
+    kept, other = 2.times.map { user.sessions.create! }
+
+    assert_difference -> { user.reload.passkey_generation } => 1 do
+      user.remove_passkey passkey, keep_session: kept
+    end
+
+    assert_not Passkey.exists?(passkey.id)
+    assert Session.exists?(kept.id)
+    assert_not Session.exists?(other.id)
+  end
 end

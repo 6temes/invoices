@@ -4,8 +4,75 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
+  has_many :passkeys, dependent: :destroy
+
+  attribute :webauthn_id, default: -> { WebAuthn.generate_user_handle }
 
   validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  # Keyed on the passkey generation, so a link dies once any passkey is added or removed.
+  generates_token_for :passkey_recovery, expires_in: 15.minutes do
+    passkey_generation
+  end
+
+  # The passkey is looked up among the passkeys of the user its handle names, never among all
+  # of them: the gem does not tie the handle in a response to an account.
+  def self.authenticate_by_passkey(credential:, challenge:)
+    return unless challenge&.live?
+
+    assertion = Passkey.read_assertion(credential)
+    user = find_by(webauthn_id: assertion.user_handle) if assertion&.user_handle
+    passkey = Passkey.find_by(user_id: user.id, external_id: assertion.id) if user
+
+    user if passkey&.accept(assertion, challenge)
+  end
+
+  def confirmed_by_passkey?(credential:, challenge:)
+    self.class.authenticate_by_passkey(credential:, challenge:)&.id == id
+  end
+
+  def passkey_registration_options
+    WebAuthn::Credential.options_for_create(
+      user: { id: webauthn_id, name: email_address },
+      exclude: passkeys.pluck(:external_id),
+      authenticator_selection: { resident_key: "required", user_verification: "required" }
+    )
+  end
+
+  def register_passkey(credential:, challenge:, name:)
+    add_passkey credential:, challenge:, name:, added_via: :settings
+  end
+
+  # The link never signs anyone in: it adds one passkey and ends every session, so whoever
+  # redeems it still has to sign in with the new passkey.
+  def redeem_passkey_recovery(token, credential:, challenge:, name:)
+    add_passkey credential:, challenge:, name:, added_via: :recovery do
+      next false unless self.class.find_by_token_for(:passkey_recovery, token) == self
+
+      sessions.destroy_all
+    end
+  end
+
+  def remove_passkey(passkey, keep_session:)
+    transaction do
+      passkey.destroy!
+      sessions.where.not(id: keep_session).destroy_all
+    end
+  end
+
+  private
+    def add_passkey(credential:, challenge:, name:, added_via:)
+      return unless challenge&.live?
+
+      attestation = Passkey.verified_attestation(credential, challenge) or return
+
+      with_lock do
+        next unless challenge.passkey_generation == passkey_generation
+        next if block_given? && !yield
+
+        passkeys.create! Passkey.attributes_from(attestation, name:).merge(added_via:)
+      end
+    end
 end

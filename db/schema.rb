@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_090000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", null: false
@@ -230,6 +230,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.index ["issue_date", "invoice_number"], name: "index_invoices_on_issue_date_and_invoice_number"
   end
 
+  create_table "passkeys", force: :cascade do |t|
+    t.string "aaguid"
+    t.string "added_via", null: false
+    t.boolean "backed_up", default: false, null: false
+    t.boolean "backup_eligible", default: false, null: false
+    t.datetime "created_at", null: false
+    t.string "external_id", null: false
+    t.datetime "last_used_at"
+    t.string "name", null: false
+    t.string "public_key", null: false
+    t.integer "sign_count", default: 0, null: false
+    t.string "transports"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["external_id"], name: "index_passkeys_on_external_id", unique: true
+    t.index ["user_id"], name: "index_passkeys_on_user_id"
+  end
+
   create_table "retainers", force: :cascade do |t|
     t.integer "client_id", null: false
     t.datetime "created_at", null: false
@@ -256,9 +274,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email_address", null: false
+    t.integer "passkey_generation", default: 0, null: false
+    t.datetime "passkey_recovery_sent_at"
     t.string "password_digest", null: false
     t.datetime "updated_at", null: false
+    t.string "webauthn_id", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
   end
 
   create_table "versions", force: :cascade do |t|
@@ -282,6 +304,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   add_foreign_key "invoice_line_items", "invoices"
   add_foreign_key "invoice_payments", "invoices"
   add_foreign_key "invoices", "clients"
+  add_foreign_key "passkeys", "users"
   add_foreign_key "retainers", "clients"
   add_foreign_key "sessions", "users"
 end

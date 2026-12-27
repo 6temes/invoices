@@ -6,6 +6,7 @@ require "webmock/minitest"
 
 WebMock.disable_net_connect! allow_localhost: true
 require_relative "test_helpers/session_test_helper"
+require_relative "test_helpers/passkey_test_helper"
 
 module ActiveSupport
   class TestCase
