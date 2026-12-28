@@ -82,7 +82,7 @@ group :test do
   gem "webmock"
 end
 
-gem "reactionview", "~> 0.2.1"
+gem "reactionview"
 
 gem "aws-sdk-s3", require: false
 gem "image_processing", "~> 2.0"
