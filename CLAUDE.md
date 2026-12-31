@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Single-tenant Rails 8.1 / Ruby 4.0 invoicing app. SQLite everywhere, no Redis, no Node (Propshaft + importmap). See `README.md` for features and the MCP setup.
+Single-tenant Rails 8.1 / Ruby 4.1 invoicing app. SQLite everywhere, no Redis, no Node (Propshaft + importmap). See `README.md` for features and the MCP setup.
 
 ## Open source
 
