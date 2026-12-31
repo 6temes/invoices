@@ -8,7 +8,7 @@ Clients · retainer contracts · extra-hours tracking · automated monthly invoi
 
 [![CI](https://github.com/6temes/invoices/actions/workflows/ci.yml/badge.svg)](https://github.com/6temes/invoices/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Ruby](https://img.shields.io/badge/Ruby-4.0-CC342D.svg)
+![Ruby](https://img.shields.io/badge/Ruby-4.1-CC342D.svg)
 ![Rails](https://img.shields.io/badge/Rails-8.1-D30001.svg)
 
 [Features](#features) ◆ [Setup](#setup) ◆ [Testing](#testing) ◆ [Architecture](#architecture) ◆ [Deployment](#deployment)
@@ -35,7 +35,7 @@ A single-tenant Rails app that runs the billing for one freelance consultancy in
 
 ## Setup
 
-> **Prerequisites:** Ruby 4.0 and SQLite. No Node.js — assets run on Propshaft + importmap.
+> **Prerequisites:** Ruby 4.1 and SQLite. No Node.js — assets run on Propshaft + importmap.
 
 ```bash
 bin/setup       # Install dependencies, prepare the database
@@ -122,7 +122,7 @@ puts PasskeysMailer.recovery(User.take).text_part.decoded
 | Layer | Choice |
 |---|---|
 | Framework | Rails 8.1 |
-| Language | Ruby 4.0 |
+| Language | Ruby 4.1 |
 | Database | SQLite (+ Litestream backup) |
 | Asset Pipeline | Propshaft + importmap-rails |
 | Frontend | Hotwire (Turbo + Stimulus) |
